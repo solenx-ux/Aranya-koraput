@@ -1,0 +1,15 @@
+ARANYA KORAPUT — GO-LIVE REQUIREMENTS
+
+The site files are prepared with black, forest green and orange styling, the supplied logo, touch feedback and swipe gallery.
+
+This package is NOT yet a live operational booking system. The owner has not supplied the Supabase project URL/public browser key, and the currently available older SQL schema does not match the latest booking fields (including the entire-floor package and user_roles portal). Do not run that older schema against the new site.
+
+Before accepting real reservations:
+1. Put the Supabase Project URL and public anon/publishable key in config.js.
+2. Prepare and run a schema that matches the current index.html/admin.html payloads, including bookings, user_roles, RLS policies, and the admin_set_booking_status RPC.
+3. Create the owner Auth account hello.highwayhome@gmail.com and assign owner role; configure magic-link redirect URLs.
+4. Create agent accounts and assign agent role.
+5. Deploy this folder to HTTPS hosting and set the exact auth redirect URLs.
+6. Test enquiry creation, owner login, agent login, customer signup/history, confirm/cancel, and overlapping room/floor reservations with test data.
+
+Known limitations: phone/password login requires Supabase Phone Auth and an SMS provider. No payment gateway or automatic WhatsApp invoice delivery is connected. Current availability protection is conservative and not a room-number inventory system; do not accept concurrent confirmed bookings solely based on this package until room allocation is implemented and tested.
