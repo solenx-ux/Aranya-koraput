@@ -25,82 +25,57 @@
     var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});
     if(!inv||!b){alert('Refresh the dashboard and try again.');return}
     try{await ensurePdf()}catch(e){alert('Could not load the PDF generator. Check your internet connection.');return}
-    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,margin=15;
-    var bg=await aranyaWatermarkData();
-    function pageBase(){
-      doc.setFillColor(248,246,239);doc.rect(0,0,W,H,'F');
-      if(bg){try{doc.addImage(bg,'JPEG',0,0,W,H,undefined,'FAST')}catch(e){}}
-      doc.setFillColor(16,37,27);doc.rect(0,0,W,39,'F');
-      doc.setFillColor(205,151,83);doc.rect(0,38.5,W,1.2,'F');
-      doc.setTextColor(247,241,228);doc.setFont('times','bold');doc.setFontSize(21);doc.text('ARANYA KORAPUT',margin,17);
-      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text('PREMIUM HOMESTAY  |  WHERE NATURE FEELS LIKE HOME',margin,25);
-      doc.setTextColor(218,180,124);doc.setFont('times','italic');doc.setFontSize(9);doc.text('A thoughtful stay in the heart of Koraput',margin,33);
-      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(110,112,102);doc.text('ARANYA KORAPUT  •  KORAPUT, ODISHA',W-margin,289,{align:'right'});
-      doc.setDrawColor(214,205,187);doc.line(margin,283,W-margin,283);
-    }
-    function section(label,y){
-      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(173,112,54);doc.text(label.toUpperCase(),margin,y);
-      doc.setDrawColor(211,195,164);doc.setLineWidth(.35);doc.line(margin,y+2,W-margin,y+2);return y+9;
-    }
-    function card(x,y,w,h){doc.setFillColor(255,254,249);doc.setDrawColor(226,218,202);doc.roundedRect(x,y,w,h,2.5,2.5,'FD')}
-    function labelValue(label,value,x,y,maxw){
-      doc.setFont('helvetica','bold');doc.setFontSize(7.3);doc.setTextColor(105,111,101);doc.text(label.toUpperCase(),x,y);
-      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(29,42,32);
-      var lines=doc.splitTextToSize(String(value===null||value===undefined||value===''?'-':value),maxw);
-      doc.text(lines,x,y+5);return Math.max(11,lines.length*4.2+5);
-    }
-    function addFooter(){doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(90,97,88);doc.text('Shree Gopal Building, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',margin,273);doc.text('+91 83207 27954  |  +91 97778 32762',margin,278)}
-    pageBase();
-    doc.setTextColor(16,37,27);doc.setFont('times','bold');doc.setFontSize(22);doc.text('INVOICE',margin,53);
-    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(104,111,100);doc.text('GUEST BILLING & BOOKING DETAILS',margin,59);
-    card(margin,66,180,34);
-    labelValue('Invoice number',inv.invoice_number,21,75,75);
-    labelValue('Invoice date',new Date(inv.created_at).toLocaleDateString('en-IN'),115,75,65);
-    labelValue('Booking reference',b.reference||'-',21,89,75);
-    labelValue('Booking status',b.status||'-',115,89,65);
-    var y=110;y=section('Guest information',y);
-    card(margin,y-5,180,35);
-    labelValue('Guest name',b.guest_name||'Guest',21,y+3,78);
-    labelValue('Mobile number',b.phone||'-',112,y+3,72);
-    y+=39;y=section('Booking enquiry & stay details',y);
-    var details=[
-      ['Room / package',b.room_type||'-'],['Enquiry type',b.booking_type==='entire_floor'?'Entire floor booking':'Individual room enquiry'],
-      ['Check-in',b.check_in||'-'],['Check-out',b.check_out||'-'],
-      ['Guest composition',b.guest_type||'-'],['Total guest count',b.guest_count==null?'To be confirmed':String(b.guest_count)],
-      ['Additional persons',b.extra_person_count==null?'0':String(b.extra_person_count)],['Additional-person charge','Rs '+Number(b.extra_person_charge||0).toLocaleString('en-IN')]
-    ];
-    var rowH=13,rows=4;card(margin,y-5,180,rows*rowH+8);
-    details.forEach(function(d,i){var col=i%2,row=Math.floor(i/2),x=21+col*91,yy=y+row*rowH;labelValue(d[0],d[1],x,yy,82)});
-    y+=rows*rowH+7;y=section('Meal preference',y);
-    card(margin,y-5,180,24);
-    labelValue('Selected meal',b.food_choice||'No meal selected',21,y+3,90);
-    labelValue('Meal count',b.meal_count==null?'Not specified':String(b.meal_count),125,y+3,60);
-    y+=30;
-    var notes=String(b.notes||'None');
-    var noteLines=doc.splitTextToSize(notes,164);
-    var noteH=Math.max(22,10+noteLines.length*4.2);
-    if(y+noteH>260){addFooter();doc.addPage();pageBase();y=53}
-    y=section('Guest requests / enquiry notes',y);
-    card(margin,y-5,180,Math.min(35,noteH));
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(45,54,45);doc.text(noteLines.slice(0,6),21,y+3);
-    y+=Math.min(35,noteH)+7;
-    if(y>235){addFooter();doc.addPage();pageBase();y=53}
-    y=section('Invoice summary',y);
-    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(99,105,96);doc.text('DESCRIPTION',21,y);doc.text('AMOUNT (INR)',189,y,{align:'right'});y+=5;
-    doc.setDrawColor(205,151,83);doc.line(21,y,189,y);y+=7;
-    var items=Array.isArray(inv.items)?inv.items:[];
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(37,47,38);
-    items.forEach(function(item){
-      var desc=doc.splitTextToSize(String(item.description||'Accommodation'),125);
-      if(y+Math.max(8,desc.length*4.5)>260){addFooter();doc.addPage();pageBase();y=53;y=section('Invoice summary (continued)',y)}
-      doc.text(desc,21,y);doc.text('Rs '+Number(item.amount||0).toLocaleString('en-IN'),189,y,{align:'right'});y+=Math.max(8,desc.length*4.5)+2;
-    });
-    y+=3;doc.setDrawColor(220,214,201);doc.line(105,y,189,y);y+=8;
-    function amountRow(label,value,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(bold?9.5:8.5);doc.setTextColor(35,47,37);doc.text(label,126,y);doc.text('Rs '+Number(value||0).toLocaleString('en-IN'),189,y,{align:'right'});y+=7}
-    amountRow('Subtotal',inv.subtotal,false);amountRow('Tax',inv.tax_amount,false);
-    doc.setFillColor(16,37,27);doc.roundedRect(116,y-4,80,13,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(255,250,239);doc.text('TOTAL',122,y+4);doc.text('Rs '+Number(inv.total_amount||0).toLocaleString('en-IN'),190,y+4,{align:'right'});y+=17;
-    amountRow('Amount received',inv.amount_paid,false);amountRow('Balance due',Number(inv.total_amount-inv.amount_paid),true);
-    addFooter();
+    var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    var W=210,H=297,green=[16,37,27],deep=[24,58,41],gold=[196,143,72],ink=[35,43,36],muted=[100,109,99],cream=[247,245,238],white=[255,255,255];
+    function line(x1,y1,x2,y2,color,width){doc.setDrawColor.apply(doc,color);doc.setLineWidth(width||.25);doc.line(x1,y1,x2,y2)}
+    function text(t,x,y,size,color,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor.apply(doc,color);doc.text(String(t==null||t===''?'-':t),x,y)}
+    function wrap(t,x,y,max,size,color,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor.apply(doc,color);var lines=doc.splitTextToSize(String(t==null||t===''?'-':t),max);doc.text(lines,x,y);return lines.length}
+    function rounded(x,y,w,h,r,fill,stroke){doc.setFillColor.apply(doc,fill);doc.setDrawColor.apply(doc,stroke||fill);doc.roundedRect(x,y,w,h,r,r,'FD')}
+    function loadPhoto(url){return new Promise(function(resolve){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){try{var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;var cx=cv.getContext('2d');cx.globalAlpha=.24;cx.drawImage(im,0,0,cv.width,cv.height);resolve(cv.toDataURL('image/jpeg',.82))}catch(e){resolve(null)}};im.onerror=function(){resolve(null)};im.src=url})}
+    // Warm ivory paper with a restrained forest-and-mountain photo banner.
+    doc.setFillColor.apply(doc,cream);doc.rect(0,0,W,H,'F');
+    var scenic=await loadPhoto('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85');
+    if(scenic){try{doc.addImage(scenic,'JPEG',0,0,W,70,undefined,'FAST')}catch(e){}}
+    doc.setFillColor(16,37,27);doc.rect(0,0,W,70,'F');
+    if(scenic){try{doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.30}));doc.addImage(scenic,'JPEG',0,0,W,70,undefined,'FAST');doc.restoreGraphicsState()}catch(e){}}
+    doc.setFillColor.apply(doc,gold);doc.rect(14,15,2,33,'F');
+    text('ARANYA KORAPUT',22,24,21,white,true);
+    text('PREMIUM HOMESTAY  |  WHERE NATURE FEELS LIKE HOME',22,32,8,[232,224,207],true);
+    text('DURUGUDA  ·  KORAPUT  ·  ODISHA',22,40,8,[232,224,207],false);
+    doc.setFillColor.apply(doc,gold);doc.roundedRect(153,16,42,20,3,3,'F');
+    text('INVOICE',174,28,11,white,true);
+    // Booking identity and customer information.
+    rounded(14,79,182,47,4,white,[228,224,212]);
+    text('GUEST & BOOKING DETAILS',21,88,9,green,true);
+    var left=[['Guest name',b.guest_name],['Phone number',b.phone],['Booking reference',b.reference],['Room / package',b.room_type]];
+    var right=[['Check-in',b.check_in],['Check-out',b.check_out],['Guest composition',b.guest_type||((b.guest_count||'')+' guests')],['Total guest count',b.guest_count||b.guest_type]];
+    left.forEach(function(v,i){text(v[0].toUpperCase(),21,97+i*6,6.5,muted,true);text(v[1],51,97+i*6,8,ink,false)});
+    right.forEach(function(v,i){text(v[0].toUpperCase(),119,97+i*6,6.5,muted,true);text(v[1],151,97+i*6,8,ink,false)});
+    // Enquiry preferences.
+    rounded(14,132,182,35,4,[250,249,245],[228,224,212]);
+    text('STAY PREFERENCES',21,141,9,green,true);
+    text('Meal preference',21,150,7,muted,true);wrap(b.food_choice||'No meal selected',51,150,55,8,ink,false);
+    text('Meal count',119,150,7,muted,true);text(b.meal_count||'Not specified',151,150,8,ink,false);
+    text('Additional persons',21,159,7,muted,true);text(b.extra_person_count||0,51,159,8,ink,false);
+    text('Extra-person charge',119,159,7,muted,true);text('Rs '+Number(b.extra_person_charge||0).toLocaleString('en-IN'),151,159,8,ink,false);
+    // Invoice items.
+    text('CHARGES & INVOICE SUMMARY',14,179,10,green,true);
+    doc.setFillColor.apply(doc,deep);doc.roundedRect(14,184,182,10,2,2,'F');
+    text('DESCRIPTION',20,190.5,7,white,true);text('AMOUNT (INR)',190,190.5,7,white,true);
+    var y=202;(Array.isArray(inv.items)?inv.items:[]).forEach(function(item){var desc=doc.splitTextToSize(String(item.description||'Service'),125);text(desc[0],20,y,8,ink,false);text('Rs '+Number(item.amount||0).toLocaleString('en-IN'),190,y,8,ink,false);y+=Math.max(8,desc.length*4.5)});
+    line(14,y,196,y,[218,214,202],.35);y+=9;
+    [['Subtotal',inv.subtotal],['Tax',inv.tax_amount]].forEach(function(v){text(v[0],145,y,8,muted,false);text('Rs '+Number(v[1]||0).toLocaleString('en-IN'),190,y,8,ink,false);y+=7});
+    rounded(127,y-1,69,17,3,[235,239,231],[220,226,215]);
+    text('TOTAL',133,y+5,9,green,true);text('Rs '+Number(inv.total_amount).toLocaleString('en-IN'),190,y+5,10,green,true);y+=23;
+    text('Amount paid: Rs '+Number(inv.amount_paid||0).toLocaleString('en-IN'),127,y,8,ink,true);y+=7;
+    text('Balance due: Rs '+Number(inv.total_amount-inv.amount_paid).toLocaleString('en-IN'),127,y,8,[153,79,42],true);y+=8;
+    // Notes and property details.
+    var notes=String(b.notes||inv.notes||'None');text('GUEST NOTES / SPECIAL REQUESTS',14,y+3,7,green,true);wrap(notes,14,y+9,180,8,ink,false);
+    doc.setFillColor.apply(doc,green);doc.rect(0,266,W,31,'F');
+    text('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,276,9,white,true);
+    text('Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,283,6.7,[235,231,218],false);
+    text('Call: +91 83207 27954  |  +91 97778 32762',14,289,7,[235,231,218],false);
+    text('Invoice '+inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,289,6,[235,231,218],false);
     doc.save(inv.invoice_number+'.pdf');
   };
   window.whatsappAranyaInvoice=function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});if(!inv||!b)return;var msg='ARANYA KORAPUT | Invoice '+inv.invoice_number+'\nGuest: '+b.guest_name+'\nBooking: '+b.reference+'\nTotal: Rs '+inv.total_amount+'\nPaid: Rs '+inv.amount_paid+'\nBalance due: Rs '+(inv.total_amount-inv.amount_paid)+'\nThank you for choosing ARANYA KORAPUT.';window.open('https://wa.me/91'+String(b.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener')};
