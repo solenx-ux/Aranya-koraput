@@ -62,10 +62,10 @@
     tx('EXTRA-PERSON CHARGE',119,162,6.2,muted,true);tx('Rs '+Number(b.extra_person_charge||0).toLocaleString('en-IN'),153,162,7.2,ink,false);
     tx('ENQUIRY NOTES / SPECIAL REQUESTS',21,171,6.2,muted,true);wrapped(b.notes||inv.notes||'None',80,171,108,7.1,ink,false);
     // Charges table with fixed left/right columns so nothing clips at the page edge.
-    tx('CHARGES & INVOICE SUMMARY',14,188,9.5,green,true);
-    fill(green);doc.roundedRect(14,193,182,11,2,2,'F');
-    tx('DESCRIPTION',20,200.2,7,paleGold,true);tx('AMOUNT (INR)',190,200.2,7,paleGold,true,'right');
-    var y=212,items=Array.isArray(inv.items)?inv.items:[];
+    tx('CHARGES & INVOICE SUMMARY',14,183,9.5,green,true);
+    fill(green);doc.roundedRect(14,188,182,11,2,2,'F');
+    tx('DESCRIPTION',20,195.2,7,paleGold,true);tx('AMOUNT (INR)',190,195.2,7,paleGold,true,'right');
+    var y=207,items=Array.isArray(inv.items)?inv.items:[];
     items.forEach(function(item){var lines=doc.splitTextToSize(String(item.description||'Service'),118);doc.setFont('helvetica','normal');doc.setFontSize(7.7);doc.setTextColor.apply(doc,ink);doc.text(lines,20,y);tx(Number(item.amount||0).toLocaleString('en-IN'),190,y,7.7,ink,false,'right');y+=Math.max(7,lines.length*4.2)});
     y+=2;rule(y);y+=8;
     tx('Subtotal',143,y,7.5,muted,false);tx('Rs '+Number(inv.subtotal||0).toLocaleString('en-IN'),190,y,7.5,ink,false,'right');y+=6.5;
@@ -76,11 +76,11 @@
     tx('AMOUNT PAID',130,y,7.1,muted,true);tx('Rs '+Number(inv.amount_paid||0).toLocaleString('en-IN'),190,y,7.4,ink,true,'right');y+=6;
     tx('BALANCE DUE',130,y,7.1,[143,78,42],true);tx('Rs '+Number(inv.total_amount-inv.amount_paid).toLocaleString('en-IN'),190,y,8,[143,78,42],true,'right');
     // Fixed full-width footer; invoice number is not squeezed into the corner.
-    fill(green);doc.rect(0,270,W,27,'F');fill(gold);doc.rect(14,270,28,1.2,'F');
-    tx('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,278,8.5,white,true);
-    tx('Shree Gopal Building, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,284,6.5,paleGold,false);
-    tx('Call: +91 83207 27954  |  +91 97778 32762',14,289,6.5,paleGold,false);
-    tx(inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,294,6.2,white,false,'right');
+    fill(green);doc.rect(0,280,W,17,'F');fill(gold);doc.rect(14,280,28,1.2,'F');
+    tx('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,286,8,white,true);
+    tx('Shree Gopal Building, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,291,5.8,paleGold,false);
+    tx('Call: +91 83207 27954  |  +91 97778 32762',14,295,5.8,paleGold,false);
+    tx(inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,298,5.2,white,false,'right');
     doc.save(inv.invoice_number+'.pdf');
   };
   window.whatsappAranyaInvoice=function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});if(!inv||!b)return;var msg='ARANYA KORAPUT | Invoice '+inv.invoice_number+'\nGuest: '+b.guest_name+'\nBooking: '+b.reference+'\nTotal: Rs '+inv.total_amount+'\nPaid: Rs '+inv.amount_paid+'\nBalance due: Rs '+(inv.total_amount-inv.amount_paid)+'\nThank you for choosing ARANYA KORAPUT.';window.open('https://wa.me/91'+String(b.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener')};
