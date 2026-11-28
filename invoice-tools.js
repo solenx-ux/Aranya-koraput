@@ -31,15 +31,47 @@
   window.whatsappAranyaInvoice=function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});if(!inv||!b)return;var msg='ARANYA KORAPUT | Invoice '+inv.invoice_number+'\nGuest: '+b.guest_name+'\nBooking: '+b.reference+'\nTotal: Rs '+inv.total_amount+'\nPaid: Rs '+inv.amount_paid+'\nBalance due: Rs '+(inv.total_amount-inv.amount_paid)+'\nThank you for choosing ARANYA KORAPUT.';window.open('https://wa.me/91'+String(b.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener')};
   window.recordAranyaPayment=async function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;var balance=inv.total_amount-inv.amount_paid;var amount=Number(prompt('Amount received (outstanding '+money(balance)+'):',String(balance)));if(!Number.isInteger(amount)||amount<=0)return;var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;var ref=prompt('UTR / transaction reference (optional):','')||null;var r=await sb.rpc('admin_record_invoice_payment',{p_invoice_id:id,p_amount:amount,p_payment_method:method,p_payment_reference:ref});if(r.error){alert(r.error.message);return}await loadBookings()};
   var originalLoad=window.loadBookings;
-  window.loadBookings=async function(){await originalLoad();if(typeof sb==='undefined'||role==='customer')return;var ids=(window.__rows||[]).map(function(x){return x.id});window.__invoiceRows=[];if(ids.length){var r=await sb.from('invoices').select('*').in('booking_id',ids);if(!r.error)window.__invoiceRows=r.data||[]}var cards=document.querySelectorAll('#bookings article.booking');cards.forEach(function(card,i){var rows=window.__rows||[],filter=document.querySelector('#filter')?.value||'all',visible=filter==='all'?rows:rows.filter(function(x){return x.status===filter}),b=visible[i];if(!b)return;var inv=invoiceFor(b.id),actions=card.querySelector('.actions');if(actions&&b.status==='confirmed'&&!inv){var btn=document.createElement('button');btn.textContent='Create invoice';btn.onclick=function(){window.createAranyaInvoice(b.id)};actions.appendChild(btn)}if(inv){var box=document.createElement('div');box.className='receipt';box.style.marginTop='12px';box.innerHTML='<b>'+escHtml(inv.invoice_number)+'</b><br>Total: '+money(inv.total_amount)+' · Paid: '+money(inv.amount_paid)+' · Balance: '+money(inv.total_amount-inv.amount_paid)+'<br>Payment status: '+escHtml(inv.payment_status);var controls=document.createElement('div');controls.className='actions';[['Download PDF',function(){window.downloadAranyaInvoice(inv.id)}],['WhatsApp invoice message',function(){window.whatsappAranyaInvoice(inv.id)}]].forEach(function(a){var z=document.createElement('button');z.textContent=a[0];z.onclick=a[1];controls.appendChild(z)});if(inv.payment_status!=='paid'){var p=document.createElement('button');p.textContent='Record payment';p.onclick=function(){window.recordAranyaPayment(inv.id)};controls.appendChild(p)}box.appendChild(controls);card.appendChild(box)}})};
-  if(document.querySelector('#refreshBtn'))document.querySelector('#refreshBtn').onclick=function(){window.loadBookings()};if(document.querySelector('#filter'))document.querySelector('#filter').onchange=function(){window.loadBookings()};
-  window.addEventListener('load',function(){setTimeout(function(){if(typeof window.loadBookings==='function')window.loadBookings()},500)});
-})();
-
-(function(){
-  var VPA='aranyapremium.koraput@axl', PAYEE='Gopal Kishan Mohanty';
-  function upiUri(inv){var p=new URLSearchParams({pa:VPA,pn:PAYEE,am:Number(inv.total_amount-inv.amount_paid).toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number});return 'upi://pay?'+p.toString()}
-  function loadQr(){return new Promise(function(resolve,reject){if(window.QRCode)return resolve();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
-  var prev=window.loadBookings;
-  window.loadBookings=async function(){await prev();if(typeof sb==='undefined'||role==='customer')return;document.querySelectorAll('#bookings article.booking').forEach(function(card){var label=card.querySelector('.receipt b');if(!label)return;var inv=(window.__invoiceRows||[]).find(function(x){return x.invoice_number===label.textContent});if(!inv||inv.payment_status==='paid'||card.querySelector('.upi-pay-panel'))return;var panel=document.createElement('div');panel.className='receipt upi-pay-panel';panel.style.marginTop='10px';var due=Number(inv.total_amount-inv.amount_paid);panel.innerHTML='<b>Direct UPI payment</b><br>Payee: '+PAYEE+'<br>UPI ID: '+VPA+'<br>Outstanding: ₹'+due.toLocaleString('en-IN')+'<div class="actions"><a class="upi-open" href="'+upiUri(inv)+'" style="display:inline-block;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px">Pay using UPI app</a><button type="button" class="upi-qr-btn">Show QR code</button></div><div class="upi-qr" style="margin-top:10px"></div><small>After payment, verify the credit in your UPI/bank app and record the UTR using Record payment. Scanning or opening UPI does not confirm payment.</small>';card.appendChild(panel);panel.querySelector('.upi-qr-btn').onclick=async function(){var holder=panel.querySelector('.upi-qr');if(holder.childNodes.length){holder.innerHTML='';return}try{await loadQr();new QRCode(holder,{text:upiUri(inv),width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){holder.textContent='QR could not load. Guests can use the UPI ID shown above.'}}})};
+  async function loadQr(){if(window.QRCode)return;await new Promise(function(resolve,reject){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+  function upiUri(inv){var p=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:Number(inv.total_amount-inv.amount_paid).toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number});return 'upi://pay?'+p.toString()}
+  async function renderInvoiceControls(){
+    if(typeof sb==='undefined'||role==='customer')return;
+    var rows=window.__rows||[],filter=document.querySelector('#filter')?.value||'all';
+    var visible=filter==='all'?rows:rows.filter(function(x){return x.status===filter});
+    var ids=rows.map(function(x){return x.id});window.__invoiceRows=[];
+    if(ids.length){var result=await sb.from('invoices').select('*').in('booking_id',ids);if(result.error){console.error('Invoice lookup failed:',result.error);return}window.__invoiceRows=result.data||[]}
+    var cards=document.querySelectorAll('#bookings article.booking');
+    cards.forEach(function(card,i){
+      var b=visible[i];if(!b)return;
+      var actions=card.querySelector('.actions');if(!actions)return;
+      var inv=invoiceFor(b.id);
+      if(!inv){
+        if(b.status==='confirmed'&&!actions.querySelector('[data-create-invoice]')){var create=document.createElement('button');create.textContent='Create invoice';create.setAttribute('data-create-invoice','1');create.onclick=function(){window.createAranyaInvoice(b.id)};actions.appendChild(create)}
+        return;
+      }
+      if(card.querySelector('.aranya-invoice-panel'))return;
+      var box=document.createElement('div');box.className='receipt aranya-invoice-panel';box.style.marginTop='12px';
+      var due=Number(inv.total_amount-inv.amount_paid);
+      box.innerHTML='<b>'+escHtml(inv.invoice_number)+'</b><br>Total: '+money(inv.total_amount)+' · Paid: '+money(inv.amount_paid)+' · Balance: '+money(due)+'<br>Payment status: '+escHtml(inv.payment_status);
+      var controls=document.createElement('div');controls.className='actions';
+      function addButton(label,fn){var button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;controls.appendChild(button)}
+      addButton('Download PDF',function(){window.downloadAranyaInvoice(inv.id)});
+      addButton('WhatsApp invoice message',function(){window.whatsappAranyaInvoice(inv.id)});
+      if(inv.payment_status!=='paid')addButton('Record payment',function(){window.recordAranyaPayment(inv.id)});
+      if(due>0){
+        var upi=document.createElement('div');upi.style.marginTop='10px';
+        upi.innerHTML='<b>Direct UPI payment</b><br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br>Outstanding: '+money(due);
+        var pay=document.createElement('a');pay.href=upiUri(inv);pay.textContent='Pay using UPI app';pay.style.cssText='display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';
+        var qr=document.createElement('button');qr.type='button';qr.textContent='Show QR code';qr.style.marginTop='10px';
+        var holder=document.createElement('div');holder.style.marginTop='10px';
+        qr.onclick=async function(){if(holder.childNodes.length){holder.innerHTML='';qr.textContent='Show QR code';return}try{await loadQr();new QRCode(holder,{text:upiUri(inv),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});qr.textContent='Hide QR code'}catch(e){holder.textContent='QR could not load. Use the UPI ID above.'}};
+        upi.appendChild(pay);upi.appendChild(qr);upi.appendChild(holder);
+        var note=document.createElement('small');note.textContent='Verify the bank credit before recording payment. Opening or scanning the UPI link does not confirm payment.';note.style.display='block';note.style.marginTop='8px';upi.appendChild(note);box.appendChild(upi);
+      }
+      box.appendChild(controls);card.appendChild(box);
+    });
+  }
+  window.loadBookings=async function(){await originalLoad();await renderInvoiceControls()};
+  if(document.querySelector('#refreshBtn'))document.querySelector('#refreshBtn').onclick=function(){window.loadBookings()};
+  if(document.querySelector('#filter'))document.querySelector('#filter').onchange=function(){window.loadBookings()};
+  window.addEventListener('load',function(){setTimeout(function(){if(typeof window.loadBookings==='function')window.loadBookings()},700)});
 })();
