@@ -70,8 +70,6 @@
       box.appendChild(controls);card.appendChild(box);
     });
   }
-  window.loadBookings=async function(){await originalLoad();await renderInvoiceControls()};
-  if(document.querySelector('#refreshBtn'))document.querySelector('#refreshBtn').onclick=function(){window.loadBookings()};
-  if(document.querySelector('#filter'))document.querySelector('#filter').onchange=function(){window.loadBookings()};
-  window.addEventListener('load',function(){setTimeout(function(){if(typeof window.loadBookings==='function')window.loadBookings()},700)});
+  window.renderAranyaInvoices=renderInvoiceControls;
+  window.addEventListener('load',function(){setTimeout(function(){if(typeof window.renderAranyaInvoices==='function')window.renderAranyaInvoices()},1200)});
 })();
