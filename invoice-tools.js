@@ -59,10 +59,10 @@
     text('Additional persons',21,159,7,muted,true);text(b.extra_person_count||0,51,159,8,ink,false);
     text('Extra-person charge',119,159,7,muted,true);text('Rs '+Number(b.extra_person_charge||0).toLocaleString('en-IN'),151,159,8,ink,false);
     // Invoice items.
-    text('CHARGES & INVOICE SUMMARY',14,179,10,green,true);
-    doc.setFillColor.apply(doc,deep);doc.roundedRect(14,184,182,10,2,2,'F');
-    text('DESCRIPTION',20,190.5,7,white,true);text('AMOUNT (INR)',190,190.5,7,white,true);
-    var y=202;(Array.isArray(inv.items)?inv.items:[]).forEach(function(item){var desc=doc.splitTextToSize(String(item.description||'Service'),125);text(desc[0],20,y,8,ink,false);text('Rs '+Number(item.amount||0).toLocaleString('en-IN'),190,y,8,ink,false);y+=Math.max(8,desc.length*4.5)});
+    text('CHARGES & INVOICE SUMMARY',14,172,10,green,true);
+    doc.setFillColor.apply(doc,deep);doc.roundedRect(14,177,182,10,2,2,'F');
+    text('DESCRIPTION',20,183.5,7,white,true);text('AMOUNT (INR)',190,183.5,7,white,true);
+    var y=195;(Array.isArray(inv.items)?inv.items:[]).forEach(function(item){var desc=doc.splitTextToSize(String(item.description||'Service'),125);text(desc[0],20,y,8,ink,false);text('Rs '+Number(item.amount||0).toLocaleString('en-IN'),190,y,8,ink,false);y+=Math.max(8,desc.length*4.5)});
     line(14,y,196,y,[218,214,202],.35);y+=9;
     [['Subtotal',inv.subtotal],['Tax',inv.tax_amount]].forEach(function(v){text(v[0],145,y,8,muted,false);text('Rs '+Number(v[1]||0).toLocaleString('en-IN'),190,y,8,ink,false);y+=7});
     rounded(127,y-1,69,17,3,[235,239,231],[220,226,215]);
@@ -71,11 +71,11 @@
     text('Balance due: Rs '+Number(inv.total_amount-inv.amount_paid).toLocaleString('en-IN'),127,y,8,[153,79,42],true);y+=8;
     // Notes and property details.
     var notes=String(b.notes||inv.notes||'None');text('GUEST NOTES / SPECIAL REQUESTS',14,y+3,7,green,true);wrap(notes,14,y+9,180,8,ink,false);
-    doc.setFillColor.apply(doc,green);doc.rect(0,266,W,31,'F');
-    text('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,276,9,white,true);
-    text('Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,283,6.7,[235,231,218],false);
-    text('Call: +91 83207 27954  |  +91 97778 32762',14,289,7,[235,231,218],false);
-    text('Invoice '+inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,289,6,[235,231,218],false);
+    doc.setFillColor.apply(doc,green);doc.rect(0,278,W,19,'F');
+    text('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,285,9,white,true);
+    text('Shree Gopal Building, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,290,6.7,[235,231,218],false);
+    text('Call: +91 83207 27954  |  +91 97778 32762',14,295,7,[235,231,218],false);
+    text('Invoice '+inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,295,6,[235,231,218],false);
     doc.save(inv.invoice_number+'.pdf');
   };
   window.whatsappAranyaInvoice=function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});if(!inv||!b)return;var msg='ARANYA KORAPUT | Invoice '+inv.invoice_number+'\nGuest: '+b.guest_name+'\nBooking: '+b.reference+'\nTotal: Rs '+inv.total_amount+'\nPaid: Rs '+inv.amount_paid+'\nBalance due: Rs '+(inv.total_amount-inv.amount_paid)+'\nThank you for choosing ARANYA KORAPUT.';window.open('https://wa.me/91'+String(b.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener')};
