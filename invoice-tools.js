@@ -4,8 +4,8 @@
   function invoiceFor(id){return (window.__invoiceRows||[]).find(function(x){return x.booking_id===id})}
   function estimate(b){
     var nights=Math.max(1,Math.round((new Date(b.check_out+'T12:00:00')-new Date(b.check_in+'T12:00:00'))/86400000));
-    var room=(b.booking_type==='entire_floor'||b.room_type==='Entire 1st Floor Package')?10500:nights*(b.room_type==='AC Private Room'?2000:1500);
-    var items=[{description:(room===10500?'Entire 1st Floor Package':b.room_type+' × '+nights+' night(s)'),quantity:1,unit_price:room,amount:room}];
+    var room=(b.booking_type==='entire_floor'||b.room_type==='Entire 1st Floor Package')?10500:nights*(b.room_type==='AC Private Room'?2000:1500)*Math.max(1,Number(b.room_count||1));
+    var items=[{description:(room===10500?'Entire 1st Floor Package':b.room_type+' × '+Math.max(1,Number(b.room_count||1))+' room(s) × '+nights+' night(s)'),quantity:1,unit_price:room,amount:room}];
     if(Number(b.extra_person_charge)>0)items.push({description:'Additional-person charge',quantity:1,unit_price:Number(b.extra_person_charge),amount:Number(b.extra_person_charge)});
     if(b.food_choice&&b.food_choice!=='No meal selected'&&Number(b.meal_count)>0){var unit=/Non-veg/i.test(b.food_choice)?120:100;items.push({description:b.food_choice+' × '+b.meal_count,quantity:Number(b.meal_count),unit_price:unit,amount:unit*Number(b.meal_count)})}
     return items;
