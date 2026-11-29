@@ -186,6 +186,109 @@ input:focus,select:focus,textarea:focus{border-color:#f07824!important;box-shado
  .field input,.field select,.field textarea{min-height:48px;font-size:14px!important}
  .booking-form button[type=submit]{width:100%;max-width:none}
 }
+
+/* LAPTOP / DESKTOP READABILITY + PREMIUM SCROLL EXPERIENCE */
+@media (min-width:761px){
+ html{font-size:16px;scroll-behavior:smooth}
+ body{font-size:16px;line-height:1.65}
+ .topbar{font-size:12px;padding:11px 20px;letter-spacing:.16em}
+ .nav{height:92px;padding-left:5%;padding-right:5%}
+ .brand{gap:15px}
+ .brand-emblem{width:100px;height:72px}
+ .brand-name{font-size:25px;letter-spacing:.10em;line-height:1.15}
+ .brand-sub{font-size:11px;letter-spacing:.28em;margin-top:6px}
+ .navlinks{gap:clamp(18px,2vw,34px);font-size:15px;font-weight:500}
+ .nav-actions{gap:13px}
+ .portal-cta,.nav-cta{font-size:12px;padding:15px 21px;min-height:48px}
+ .hero{min-height:760px;height:calc(100svh - 92px);max-height:980px}
+ .hero-content{padding-left:9%;padding-bottom:10%;max-width:980px}
+ .hero .eyebrow{font-size:13px;letter-spacing:.3em}
+ .hero h1{font-size:clamp(76px,7.3vw,112px);margin:27px 0 23px}
+ .hero p{font-size:19px;line-height:1.85;max-width:590px}
+ .hero-actions{gap:16px;margin-top:36px}
+ .hero-actions .btn{font-size:15px;padding:17px 27px}
+ .hero-tag{font-size:17px;padding:18px 23px}
+ section{padding:clamp(90px,7vw,124px) 8%}
+ .section-head{max-width:850px;margin-bottom:58px}
+ .section-head .eyebrow,.eyebrow{font-size:12px;letter-spacing:.26em}
+ .section-head h2,.intro-copy h2,.experience h2{font-size:clamp(48px,4vw,66px)}
+ .section-head p,.intro-copy p,.experience p{font-size:17px;line-height:1.9}
+ .intro{gap:8%;grid-template-columns:1fr 1fr}
+ .intro-photo{height:clamp(480px,42vw,640px)}
+ .photo-caption{font-size:18px;padding:16px 22px}
+ .signature{font-size:25px}
+ .room-grid{max-width:1180px;gap:30px}
+ .room-img{height:clamp(280px,25vw,360px)}
+ .room-info{padding:30px 32px 34px}
+ .room-info h3{font-size:34px}
+ .room-info p{font-size:15px;line-height:1.8}
+ .room-meta{font-size:13px;gap:20px}
+ .room-info .btn,.btn{font-size:14px;padding:16px 24px}
+ .amenity-grid{max-width:1180px;gap:2px}
+ .amenity{min-height:175px;padding:36px 22px}
+ .amenity-icon{font-size:32px}
+ .amenity strong{font-size:21px}
+ .amenity small{font-size:13px}
+ .gallery-item{flex-basis:min(40vw,460px);height:360px}
+ .gallery-hint{font-size:12px}
+ .experience-photo{height:clamp(440px,38vw,570px)}
+ .cafe-strip{padding:42px 8%}
+ .cafe-strip h3{font-size:34px}
+ .cafe-strip p{font-size:14px}
+ .booking-wrap{max-width:1240px;gap:22px;padding:22px}
+ .booking-aside{padding:48px 44px}
+ .booking-aside h2{font-size:clamp(42px,3.2vw,54px)}
+ .booking-aside p,.contact-line{font-size:15px;line-height:1.9}
+ .floor-package{padding:40px!important}
+ .floor-package>div{font-size:12px!important}
+ .floor-package h3{font-size:36px!important}
+ .floor-package div[style*="font:600"]{font-size:32px!important}
+ .floor-package p{font-size:16px!important}
+ .booking-form{padding:44px!important}
+ .form-grid{gap:8px 28px}
+ .field{gap:9px;margin-bottom:20px}
+ .field label{font-size:13px;letter-spacing:.08em}
+ .field input,.field select,.field textarea{min-height:54px;font-size:16px!important;padding:15px 17px!important}
+ .booking-form .form-foot{font-size:13px;line-height:1.8}
+ .booking-form button[type=submit]{font-size:15px;min-height:56px}
+ .footer{padding:70px 8% 32px}
+ .footer h3{font-size:34px}
+ .footer p,.footer a{font-size:14px;line-height:2}
+ .footer-emblem{width:116px;height:74px}
+ .footer-bottom{font-size:12px;padding-top:22px}
+ .mobile-book{display:none!important}
+}
+/* Wide laptop and desktop breathing room */
+@media (min-width:1200px){
+ .nav{padding-left:max(5%,calc((100vw - 1500px)/2));padding-right:max(5%,calc((100vw - 1500px)/2))}
+ .brand-emblem{width:112px;height:80px}
+ .brand-name{font-size:27px}
+ .navlinks{gap:32px;font-size:15px}
+ .hero-content{max-width:1080px}
+ .hero h1{font-size:clamp(90px,7vw,124px)}
+ .booking-wrap{max-width:1320px}
+}
+/* Elegant scroll choreography for laptop users */
+@media (min-width:761px) and (prefers-reduced-motion:no-preference){
+ .reveal{opacity:0;transform:translate3d(0,42px,0) scale(.985);filter:blur(3px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s ease;will-change:opacity,transform,filter}
+ .reveal.visible{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+ .room-card,.amenity,.gallery-item{transition:transform .65s cubic-bezier(.2,.75,.2,1),box-shadow .65s,border-color .5s}
+ .room-card:hover{transform:translateY(-10px) scale(1.012);box-shadow:0 30px 75px rgba(16,37,27,.19)}
+ .gallery-item:hover{transform:translateY(-7px) scale(1.018)}
+ .amenity:hover{transform:translateY(-6px);box-shadow:0 18px 40px #0002}
+ .section-head.reveal{transition-delay:.05s}
+ .intro-photo.reveal{transition-delay:.08s}
+ .intro-copy.reveal{transition-delay:.18s}
+ .booking-wrap.reveal{transition-duration:1.15s}
+ .hero-bg{animation:desktopForestDrift 28s ease-in-out infinite alternate}
+ @keyframes desktopForestDrift{0%{transform:scale(1.02) translate3d(0,0,0)}100%{transform:scale(1.12) translate3d(-1.2%,.8%,0)}}
+ .scroll-progress{height:4px;box-shadow:0 0 16px #d2ad68aa}
+ .nav{transition:height .35s ease,box-shadow .35s ease,background .35s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .reveal{opacity:1!important;transform:none!important;filter:none!important}
+ .booking-aside:after,.hero-bg{animation:none!important}
+}
 </style></head>
 <body><div class="scroll-progress" id="scrollProgress"></div>
 <div class="topbar">DURUGUDA · KORAPUT · ODISHA &nbsp; | &nbsp; A QUIET PLACE TO FEEL AT HOME</div>
