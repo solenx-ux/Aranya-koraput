@@ -381,15 +381,15 @@ $('#bookingForm').addEventListener('submit',async e=>{
  const wholeFloor=data.room_type==='Entire 1st Floor Package'; const baseGuests=Number($('#guestType').selectedOptions[0].dataset.count||2);
  const extra=Number(data.extra_guests||0); const roomCount=wholeFloor?1:Math.max(1,Math.min(3,Number(data.room_count||1)));
  if(!wholeFloor && baseGuests+extra>4){toast('Maximum occupancy for an individual room is 4 guests');return} if(wholeFloor && extra>0){toast('For the entire-floor package, describe the full group size in Notes');return}
- if(!wholeFloor){
-   const {data:availability,error:availabilityError}=await window.aranyaSupabase.rpc('get_room_availability',{p_check_in:data.check_in,p_check_out:data.check_out});
-   if(availabilityError)throw availabilityError;
-   const selected=(availability||[]).find(x=>x.room_type===data.room_type);
-   if(!selected||!selected.is_available||Number(selected.available_rooms)<roomCount){toast('Only '+Number(selected?.available_rooms||0)+' room(s) are currently available for those dates. Please change your selection.');await refreshRoomAvailability();return}
-  }
-  if(!window.aranyaSupabase){$('#formResult').style.display='block';$('#formResult').textContent='Website setup is not complete yet. Please contact us directly on WhatsApp.';return}
+ if(!window.aranyaSupabase){$('#formResult').style.display='block';$('#formResult').textContent='Website setup is not complete yet. Please contact us directly on WhatsApp.';return}
  btn.disabled=true;btn.textContent='Sending enquiry…';
  try{
+   if(!wholeFloor){
+    const {data:availability,error:availabilityError}=await window.aranyaSupabase.rpc('get_room_availability',{p_check_in:data.check_in,p_check_out:data.check_out});
+    if(availabilityError)throw availabilityError;
+    const selected=(availability||[]).find(x=>x.room_type===data.room_type);
+    if(!selected||!selected.is_available||Number(selected.available_rooms)<roomCount){toast('Only '+Number(selected?.available_rooms||0)+' room(s) are currently available for those dates. Please change your selection.');btn.disabled=false;btn.textContent='Send booking enquiry ↗';await refreshRoomAvailability();return}
+   }
    const ref='AK'+Date.now().toString().slice(-7);
    const {data:{user:authUser}}=await window.aranyaSupabase.auth.getUser(); const payload={user_id:authUser?.id||null,reference:ref,guest_name:data.name,phone:data.phone,check_in:data.check_in,check_out:data.check_out,room_type:data.room_type,room_count:roomCount,booking_type:wholeFloor?'entire_floor':'individual_room',guest_type:data.guest_type,guest_count:wholeFloor?null:baseGuests+extra,extra_person_count:wholeFloor?0:extra,extra_person_charge:wholeFloor?0:extra*500,food_choice:data.food_choice||null,meal_count:data.meal_count?Number(data.meal_count):null,notes:data.notes||null,status:'enquiry'};
    const {error}=await window.aranyaSupabase.from('bookings').insert(payload);
