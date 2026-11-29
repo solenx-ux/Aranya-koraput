@@ -30,7 +30,23 @@ input,select{background:#fff!important;color:#111511!important;backdrop-filter:n
 button,.mode{background:#10251b;color:#fff;border-color:#f07824!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 button.gold,.mode.active{background:#f07824!important;color:#111511!important}
 .portal-brand{background:#fffdf8!important}.portal-brand strong{color:#10251b!important}
-</style></head><body><header><div style="display:flex;align-items:center;gap:12px"><img src="assets/aranya-koraput-logo.png" alt="Aranya Koraput logo" style="width:150px;height:58px;object-fit:contain;background:#fffdf8;border-radius:9px;padding:2px;border:1px solid #f0782488"><h1>ARANYA KORAPUT · PORTAL</h1></div><a href="index.html" style="color:#eee;text-decoration:none;font-size:12px">Guest website ↗</a></header><main>
+
+.portal-header-brand{display:flex;align-items:center;gap:15px}
+.portal-emblem{width:92px;height:62px;display:block;background:#f7f4eb;border:1px solid #c39a55;border-radius:12px;padding:4px;flex:0 0 auto}
+.portal-emblem svg{width:100%;height:100%}
+.portal-header-brand h1{font-size:clamp(20px,2vw,28px);letter-spacing:.08em;margin:0;color:#f7f1e4}
+.portal-header-brand span:not(.portal-emblem){display:block;font:600 9px 'DM Sans';letter-spacing:.22em;color:#d5b879;margin-top:5px}
+body{background-color:#f1f1e8!important;background-image:radial-gradient(ellipse at 8% 15%,#6f91651c,transparent 32%),radial-gradient(ellipse at 92% 55%,#c39a5518,transparent 28%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170'%3E%3Cg fill='none' stroke='%233d6848' stroke-opacity='.045'%3E%3Cpath d='M18 150Q45 95 30 28M30 75Q4 62 8 44Q31 47 30 75ZM125 160Q110 110 145 62M128 110Q102 100 103 78Q126 84 128 110Z'/%3E%3C/g%3E%3C/svg%3E")!important}
+header{background:linear-gradient(110deg,#10251b,#1c4632)!important;border-bottom:2px solid #c39a55!important}
+.panel,.booking,.stat{box-shadow:0 14px 34px #10251b13,0 2px 7px #10251b08!important;border-color:#d8cfba!important}
+.stat{border-top:3px solid #c39a55!important}
+.booking{border-left:4px solid #c39a55!important}
+.booking .booking-top b{font-family:'Playfair Display',serif;font-size:19px;color:#173b2b}
+.pill{font-weight:700;text-transform:capitalize}
+.actions button{border-radius:28px}
+@media(min-width:900px){main{max-width:1240px}.panel{padding:28px}.booking{padding:22px}.booking p{font-size:15px;line-height:1.8}.stat{padding:21px}.stat b{font-size:32px}}
+@media(max-width:600px){header{padding:14px 4%;gap:8px}.portal-emblem{width:58px;height:48px}.portal-header-brand{gap:8px}.portal-header-brand h1{font-size:14px}.portal-header-brand span:not(.portal-emblem){font-size:7px}}
+</style></head><body><header><div class="portal-header-brand"><span class="portal-emblem"><svg viewBox="0 0 120 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aranya forest mountain and homestay emblem"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d58b"/><stop offset="1" stop-color="#b9873e"/></linearGradient></defs><path d="M8 59Q27 25 48 45Q66 5 91 35Q105 45 113 59" fill="none" stroke="url(#gold)" stroke-width="3.5"/><path d="M15 59L35 35L47 48L66 22L91 51L105 42L115 59" fill="none" stroke="#183d2b" stroke-width="3"/><path d="M48 59V47L61 37L74 47V59M57 59V50H65V59" fill="#183d2b"/><path d="M17 58V39L8 52H14L5 61H27L20 52H25ZM99 57V36L90 50H96L87 60H110L102 50H107Z" fill="#183d2b"/><path d="M5 65H115" stroke="url(#gold)" stroke-width="2"/></svg></span><div><h1>ARANYA KORAPUT</h1><span>PREMIUM HOMESTAY · OWNER PORTAL</span></div></div><a href="index.html" style="color:#eee;text-decoration:none;font-size:12px">Guest website ↗</a></header><main>
 <section class="panel login" id="loginPanel"><div style="font-size:10px;letter-spacing:.2em;color:#a27c3e">SECURE PROPERTY PORTAL</div><h2 style="font-size:30px;margin:8px 0">Welcome back.</h2><p class="muted">Choose how you want to sign in.</p><div class="modes"><button class="mode active" data-role="owner">Owner</button><button class="mode" data-role="agent">Agent</button><button class="mode" data-role="customer">Customer</button></div>
 <div class="field"><label id="identifierLabel">Registered owner email</label><input id="identifier" type="email" placeholder="owner@example.com" autocomplete="username"></div>
 <div class="field hidden" id="passwordField"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Create or enter password"></div>
