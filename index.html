@@ -310,7 +310,21 @@ input:focus,select:focus,textarea:focus{border-color:#f07824!important;box-shado
 <script>
 if(window.ARANYA_SUPABASE_URL && window.ARANYA_SUPABASE_ANON_KEY && window.supabase){window.aranyaSupabase=window.supabase.createClient(window.ARANYA_SUPABASE_URL,window.ARANYA_SUPABASE_ANON_KEY)}
 const $=s=>document.querySelector(s);const today=new Date();const iso=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};$('#checkIn').min=iso(today);$('#checkOut').min=iso(new Date(today.getTime()+86400000));$('#checkIn').addEventListener('change',()=>{const d=new Date($('#checkIn').value+'T12:00:00');const n=new Date(d.getTime()+86400000);$('#checkOut').min=iso(n);if($('#checkOut').value<= $('#checkIn').value)$('#checkOut').value=iso(n)});
-$('#guestType').addEventListener('change',()=>{const base=Number($('#guestType').selectedOptions[0].dataset.count||2);const max=Math.max(0,4-base);const sel=$('#extraGuests');[...sel.options].forEach(o=>{const n=Number(o.value);o.disabled=n>max});if(Number(sel.value)>max)sel.value='0'});
+const extraSelect=$('#extraGuests'),guestSelect=$('#guestType'),roomSelect=$('#roomType');
+const extraHint=document.createElement('small');extraHint.className='field-hint';extraHint.setAttribute('aria-live','polite');extraSelect.closest('.field').appendChild(extraHint);
+function updateExtraGuestOptions(){
+ const whole=roomSelect.value==='Entire 1st Floor Package';
+ const base=Number(guestSelect.selectedOptions[0].dataset.count||2);
+ const max=whole?0:Math.max(0,4-base);
+ extraSelect.disabled=whole||max===0;
+ [...extraSelect.options].forEach(o=>{const n=Number(o.value);o.disabled=whole||n>max});
+ if(whole||Number(extraSelect.value)>max)extraSelect.value='0';
+ extraHint.textContent=whole?'For the entire-floor package, enter your full group size in the notes.':max===0?'This guest composition already reaches the 4-person room limit.':`You can add up to ${max} more person(s), at ₹500 each. Maximum room occupancy: 4 guests.`;
+}
+guestSelect.addEventListener('change',updateExtraGuestOptions);
+roomSelect.addEventListener('change',updateExtraGuestOptions);
+extraSelect.addEventListener('change',()=>{const n=Number(extraSelect.value);extraHint.textContent=n?`${n} additional person(s) selected · Extra charge ₹${n*500}. Total guests: ${Number(guestSelect.selectedOptions[0].dataset.count||2)+n}.`:'No additional person selected.'});
+updateExtraGuestOptions();
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}function openBooking(type){if(type){$('#roomType').value=type;$('#booking').scrollIntoView({behavior:'smooth'});toast(type+' selected')}else $('#booking').scrollIntoView({behavior:'smooth'})}
 
 $('#bookingForm').addEventListener('submit',async e=>{
@@ -335,7 +349,7 @@ $('#bookingForm').addEventListener('submit',async e=>{
  }catch(err){console.error(err);$('#formResult').style.display='block';$('#formResult').textContent='We could not submit your enquiry. Please try WhatsApp or call us.';toast('Submission failed')}
  finally{btn.disabled=false;btn.textContent='Send booking enquiry ↗'}
 });
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+const io=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('visible',e.isIntersecting)}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
 // Touch feedback + swipe-friendly horizontal gallery
 let sx=0;$('#galleryTrack').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});$('#galleryTrack').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)toast(dx<0?'Next spaces →':'← Previous spaces')},{passive:true});document.querySelectorAll('.btn,.nav-cta').forEach(b=>b.addEventListener('pointerdown',()=>{b.style.transform='scale(.97)'}));document.querySelectorAll('.btn,.nav-cta').forEach(b=>b.addEventListener('pointerup',()=>{b.style.transform=''}));
 
