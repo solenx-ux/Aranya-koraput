@@ -75,7 +75,7 @@ body{position:relative;min-height:100vh;background-color:#f2f0e7!important;backg
 <div class="field"><label id="identifierLabel">Registered owner email</label><input id="identifier" type="email" placeholder="owner@example.com" autocomplete="username"></div>
 <div class="field hidden" id="passwordField"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Create or enter password"></div>
 
-<div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button></div><div class="auth-help"><button id="resendBtn" class="hidden" type="button">Resend confirmation email</button><button id="resetBtn" class="hidden" type="button">Forgot password?</button></div><p class="muted" id="loginMsg" role="status" aria-live="polite"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
+<div class="field hidden" id="otpField"><label>6-digit verification code</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the OTP sent to you"></div><div class="actions hidden" id="otpActions" style="margin-top:12px"><button id="verifyOtpBtn" class="gold" style="flex:1" type="button">Verify OTP & continue</button></div><div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button></div><div class="auth-help"><button id="resendBtn" class="hidden" type="button">Resend confirmation email</button><button id="resetBtn" class="hidden" type="button">Forgot password?</button></div><p class="muted" id="loginMsg" role="status" aria-live="polite"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
 <section id="dashboard" class="hidden"><div class="toolbar"><div><h2 id="dashTitle">Booking enquiries</h2><p class="muted" id="dashSubtitle">Manage guest requests and availability.</p></div><button id="logoutBtn">Sign out</button></div><div class="cards"><div class="panel stat"><span class="muted">New enquiries</span><b id="newCount">0</b></div><div class="panel stat"><span class="muted">Confirmed</span><b id="confirmedCount">0</b></div><div class="panel stat"><span class="muted">Cancelled</span><b id="cancelledCount">0</b></div></div>
 <section id="ownerAnalytics" class="panel hidden" style="margin:18px 0;border:1px solid #c7a15d;background:linear-gradient(145deg,#fffdf7,#f2f0e6)">
  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
@@ -114,8 +114,9 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  $('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';
  $('#signupBtn').classList.toggle('hidden',!customer);
  $('#resendBtn').classList.add('hidden');
+ $('#otpField').classList.add('hidden');$('#otpActions').classList.add('hidden');
  $('#resetBtn').classList.toggle('hidden',owner);
- $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Create a customer account with your email and password. Email verification may be required before your first sign-in. Phone registration requires SMS verification to be enabled.';
+ $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Create an account with your email or mobile number and password. We will send a 6-digit OTP. Verify it to activate your customer account and sign in.';
  say('');
 });
 function authRedirect(){return location.origin+location.pathname}
@@ -152,38 +153,58 @@ $('#loginBtn').onclick=async()=>{
  localStorage.setItem('aranya_last_activity',String(Date.now()));
  await openPortal();
 };
+let pendingCustomerOtp=null;
 $('#signupBtn').onclick=async()=>{
  if(role!=='customer'){say('Customer registration is available only in Customer mode.');return}
- if(!sb){say('The secure registration service is not configured. Please contact the property owner.');return}
+ if(!sb){say('The secure registration service is not configured.');return}
  const identifier=$('#identifier').value.trim(),pass=$('#password').value;
  if(pass.length<8){say('Create a password with at least 8 characters.');return}
  const isEmail=identifier.includes('@');
  const normalized=isEmail?identifier.toLowerCase():identifier.replace(/[ ()-]/g,'');
- if(isEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){say('Enter a valid email address.');return}
- if(!isEmail&&!/^\+[1-9]\d{7,14}$/.test(normalized)){say('For phone registration, include country code, e.g. +918XXXXXXXXX. Email registration is available now.');return}
+ if(isEmail&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized)){say('Enter a valid email address.');return}
+ if(!isEmail&&!/^\\+[1-9]\\d{7,14}$/.test(normalized)){say('Enter a valid mobile number with country code, e.g. +918XXXXXXXXX.');return}
  $('#signupBtn').disabled=true;
- const authInput=isEmail?{email:normalized,password:pass,options:{emailRedirectTo:authRedirect(),data:{requested_role:'customer'}}}:{phone:normalized,password:pass,options:{data:{requested_role:'customer'}}};
+ const authInput=isEmail
+  ?{email:normalized,password:pass,options:{data:{requested_role:'customer'}}}
+  :{phone:normalized,password:pass,options:{data:{requested_role:'customer'}}};
  const {data,error}=await sb.auth.signUp(authInput);
  $('#signupBtn').disabled=false;
  if(error){say(friendlyAuthError(error));return}
  if(data.session){
   localStorage.setItem('aranya_last_activity',String(Date.now()));
-  say('Your customer account is created. Opening your booking portal…');
-  await openPortal();
- }else if(isEmail){
-  say('Registration request accepted. Check '+normalized+' for the verification email, including Spam/Promotions. Click Verify Email, return here, then sign in with the same password. If no email arrives, use Resend confirmation email.');
-  $('#resendBtn').classList.remove('hidden');
- }else{
-  say('Phone registration was accepted. Enter the SMS verification code if prompted. If no code arrives, phone/SMS login must first be enabled by the property owner in Supabase.');
+  say('Your customer account is verified. Opening your booking portal…');
+  await openPortal();return;
  }
+ pendingCustomerOtp={identifier:normalized,isEmail};
+ $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
+ $('#resendBtn').classList.remove('hidden');
+ $('#otpCode').value='';$('#otpCode').focus();
+ say(isEmail?'A 6-digit verification code has been sent to '+normalized+'. Enter it above to verify your email and sign in.':'A 6-digit SMS code has been requested for '+normalized+'. Enter it above to verify your mobile number and sign in.');
+};
+$('#verifyOtpBtn').onclick=async()=>{
+ if(!sb||!pendingCustomerOtp){say('Create your customer account first to request an OTP.');return}
+ const token=$('#otpCode').value.trim();
+ if(!/^\\d{6}$/.test(token)){say('Enter the 6-digit OTP.');return}
+ $('#verifyOtpBtn').disabled=true;
+ const {data,error}=await sb.auth.verifyOtp(pendingCustomerOtp.isEmail
+  ?{email:pendingCustomerOtp.identifier,token,type:'signup'}
+  :{phone:pendingCustomerOtp.identifier,token,type:'sms'});
+ $('#verifyOtpBtn').disabled=false;
+ if(error){say(friendlyAuthError(error));return}
+ if(!data.session){say('OTP verified, but no active session was returned. Please sign in using your new account.');return}
+ localStorage.setItem('aranya_last_activity',String(Date.now()));
+ say('OTP verified successfully. Welcome to ARANYA KORAPUT!');
+ await openPortal();
 };
 $('#resendBtn').onclick=async()=>{
- const email=$('#identifier').value.trim().toLowerCase();
- if(!email.includes('@')){say('Enter the email address you registered with.');return}
+ const pending=pendingCustomerOtp;
+ if(!pending){say('Create your customer account first, then request an OTP.');return}
  $('#resendBtn').disabled=true;
- const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:authRedirect()}});
+ const {error}=await sb.auth.resend(pending.isEmail
+  ?{type:'signup',email:pending.identifier}
+  :{type:'signup',phone:pending.identifier});
  $('#resendBtn').disabled=false;
- say(error?friendlyAuthError(error):'A new verification email has been requested. Check your inbox and Spam/Promotions.');
+ say(error?friendlyAuthError(error):'A new 6-digit OTP has been requested. Check your email inbox/spam or SMS messages.');
 };
 $('#resetBtn').onclick=async()=>{
  const email=$('#identifier').value.trim().toLowerCase();
