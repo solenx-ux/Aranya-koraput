@@ -152,8 +152,9 @@ $('#loginBtn').onclick=async()=>{
  }
  if(!pass){say('Enter your password.');return}
  const isEmail=identifier.includes('@');
- const normalized=isEmail?identifier.toLowerCase():identifier.replace(/[ ()-]/g,'');
- if(!isEmail&&!/^\+[1-9]\d{7,14}$/.test(normalized)){say('Enter a valid email address or phone number with country code, e.g. +918XXXXXXXXX.');return}
+ const normalized=isEmail?identifier.toLowerCase():normalizeCustomerPhone(identifier);
+ if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address.');return}
+ if(!isEmail&&!normalized){say('Enter a valid 10-digit Indian mobile number. +91 will be added automatically.');return}
  $('#loginBtn').disabled=true;
  const credentials=isEmail?{email:normalized,password:pass}:{phone:normalized,password:pass};
  const {error}=await sb.auth.signInWithPassword(credentials);
@@ -169,9 +170,9 @@ $('#signupBtn').onclick=async()=>{
  const identifier=$('#identifier').value.trim(),pass=$('#password').value;
  if(pass.length<8){say('Create a password with at least 8 characters.');return}
  const isEmail=identifier.includes('@');
- const normalized=isEmail?identifier.toLowerCase():identifier.replace(/[ ()-]/g,'');
- if(isEmail&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized)){say('Enter a valid email address.');return}
- if(!isEmail&&!/^\\+[1-9]\\d{7,14}$/.test(normalized)){say('Enter a valid mobile number with country code, e.g. +918XXXXXXXXX.');return}
+ const normalized=isEmail?identifier.toLowerCase():normalizeCustomerPhone(identifier);
+ if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address, for example name@example.com.');return}
+ if(!isEmail&&!normalized){say('Enter a valid 10-digit Indian mobile number. +91 will be added automatically.');return}
  $('#signupBtn').disabled=true;
  const authInput=isEmail
   ?{email:normalized,password:pass,options:{data:{requested_role:'customer'}}}
