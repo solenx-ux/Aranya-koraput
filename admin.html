@@ -108,9 +108,9 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));
  const owner=role==='owner',customer=role==='customer';
  $('#passwordField').classList.toggle('hidden',owner);
- $('#identifierLabel').textContent=owner?'Registered owner email':'Email or phone number';
+ $('#identifierLabel').textContent=owner?'Registered owner email':'Email address or mobile number';
  $('#identifier').type='text';
- $('#identifier').placeholder=owner?'Owner email registered with property':'Enter email address or phone in +91 format';
+ $('#identifier').placeholder=owner?'Owner email registered with property':'Email address or 10-digit Indian mobile number';
  $('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';
  $('#signupBtn').classList.toggle('hidden',!customer);
  $('#resendBtn').classList.add('hidden');
@@ -120,6 +120,15 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  say('');
 });
 function authRedirect(){return location.origin+location.pathname}
+function normalizeCustomerPhone(value){
+ let digits=String(value||'').replace(/\\D/g,'');
+ if(digits.length===10) digits='91'+digits;
+ else if(digits.length===11&&digits.startsWith('0')) digits='91'+digits.slice(1);
+ else if(digits.length===12&&digits.startsWith('91')) digits=digits;
+ else if(digits.length===13&&digits.startsWith('091')) digits=digits.slice(1);
+ return /^91[6-9]\\d{9}$/.test(digits)?'+'+digits:null;
+}
+function validCustomerEmail(value){return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(value||'').trim())}
 function friendlyAuthError(error){
  const m=String(error?.message||'Something went wrong. Please try again.');
  if(/already registered|user already exists/i.test(m))return 'This email/phone already has an account. Choose Sign in instead.';
