@@ -46,12 +46,36 @@ header{background:linear-gradient(110deg,#10251b,#1c4632)!important;border-botto
 .actions button{border-radius:28px}
 @media(min-width:900px){main{max-width:1240px}.panel{padding:28px}.booking{padding:22px}.booking p{font-size:15px;line-height:1.8}.stat{padding:21px}.stat b{font-size:32px}}
 @media(max-width:600px){header{padding:14px 4%;gap:8px}.portal-emblem{width:58px;height:48px}.portal-header-brand{gap:8px}.portal-header-brand h1{font-size:14px}.portal-header-brand span:not(.portal-emblem){font-size:7px}}
+
+/* ARANYA customer authentication: readable, calm and nature-inspired */
+body{position:relative;min-height:100vh;background-color:#f2f0e7!important;background-image:radial-gradient(ellipse at 8% 12%,rgba(73,111,77,.18),transparent 34%),radial-gradient(ellipse at 92% 78%,rgba(195,154,85,.16),transparent 30%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%233d6848' stroke-opacity='.075' stroke-width='1.4'%3E%3Cpath d='M16 194Q68 125 43 25M43 92Q8 78 13 48Q45 55 43 92ZM44 122Q88 92 91 58Q53 71 44 122ZM178 208Q148 138 191 66M180 137Q143 126 139 91Q174 98 180 137Z'/%3E%3C/g%3E%3C/svg%3E")!important}
+.login{position:relative;isolation:isolate;overflow:hidden;max-width:540px;margin:clamp(28px,6vh,70px) auto;padding:clamp(24px,4vw,42px)!important;border:1px solid #d5c8aa!important;border-radius:24px!important;background:rgba(255,253,248,.96)!important;box-shadow:0 26px 70px rgba(16,37,27,.16)!important}
+.login:before{content:"";position:absolute;z-index:-1;right:-38px;top:35px;width:205px;height:205px;opacity:.095;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%2310251b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 158L72 74l26 36 28-50 58 98H18Z'/%3E%3Cpath d='M78 158v-30l22-17 22 17v30M94 158v-20h13v20'/%3E%3Cpath d='M20 174h160' stroke='%23c39a55' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.login h2{font-size:clamp(30px,5vw,38px)!important;color:#10251b}
+.login>.muted{color:#56645a!important}
+.modes{gap:10px!important}
+.mode{background:#f0eee5!important;color:#173b2b!important;border:1px solid #c9c1ae!important;font-weight:700!important}
+.mode.active{background:#10251b!important;color:#fff!important;border-color:#c39a55!important}
+.login .field label{font-size:11px!important;font-weight:700;color:#526456!important}
+.login input{min-height:52px;padding:14px 15px!important;background:#fff!important;color:#15241b!important;border:1px solid #cbd2c8!important;border-radius:11px!important}
+.login input:focus{outline:none!important;border-color:#a98b54!important;box-shadow:0 0 0 3px rgba(195,154,85,.16)!important}
+.login .actions{gap:10px!important}
+.login .actions button{min-height:48px;font-size:13px!important}
+.login .actions button.gold{background:#e99542!important;color:#18271d!important}
+#signupBtn{background:#10251b!important;color:#fff!important}
+#loginMsg{padding:10px 12px;border-radius:10px;background:#eef2e9;color:#294332!important;overflow-wrap:anywhere}
+.auth-help{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.auth-help button{background:transparent!important;color:#315a40!important;border:0!important;box-shadow:none!important;padding:5px 0!important;min-height:30px;text-decoration:underline;font-size:12px}
+#roleHint{color:#69746b!important}
+@media(max-width:600px){.login{margin:22px auto;padding:23px 18px!important}.login:before{width:140px;height:140px;top:22px;right:-35px}.modes{gap:6px!important}.mode{padding:12px 4px!important;font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){.login *{transition:none!important;animation:none!important}}
+
 </style></head><body><header><div class="portal-header-brand"><span class="portal-emblem"><svg viewBox="0 0 120 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aranya forest mountain and homestay emblem"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d58b"/><stop offset="1" stop-color="#b9873e"/></linearGradient></defs><path d="M8 59Q27 25 48 45Q66 5 91 35Q105 45 113 59" fill="none" stroke="url(#gold)" stroke-width="3.5"/><path d="M15 59L35 35L47 48L66 22L91 51L105 42L115 59" fill="none" stroke="#183d2b" stroke-width="3"/><path d="M48 59V47L61 37L74 47V59M57 59V50H65V59" fill="#183d2b"/><path d="M17 58V39L8 52H14L5 61H27L20 52H25ZM99 57V36L90 50H96L87 60H110L102 50H107Z" fill="#183d2b"/><path d="M5 65H115" stroke="url(#gold)" stroke-width="2"/></svg></span><div><h1>ARANYA KORAPUT</h1><span>PREMIUM HOMESTAY · OWNER PORTAL</span></div></div><a href="index.html" style="color:#eee;text-decoration:none;font-size:12px">Guest website ↗</a></header><main>
 <section class="panel login" id="loginPanel"><div style="font-size:10px;letter-spacing:.2em;color:#a27c3e">SECURE PROPERTY PORTAL</div><h2 style="font-size:30px;margin:8px 0">Welcome back.</h2><p class="muted">Choose how you want to sign in.</p><div class="modes"><button class="mode active" data-role="owner">Owner</button><button class="mode" data-role="agent">Agent</button><button class="mode" data-role="customer">Customer</button></div>
 <div class="field"><label id="identifierLabel">Registered owner email</label><input id="identifier" type="email" placeholder="owner@example.com" autocomplete="username"></div>
 <div class="field hidden" id="passwordField"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Create or enter password"></div>
 
-<div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button></div><p class="muted" id="loginMsg" role="status"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
+<div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button></div><div class="auth-help"><button id="resendBtn" class="hidden" type="button">Resend confirmation email</button><button id="resetBtn" class="hidden" type="button">Forgot password?</button></div><p class="muted" id="loginMsg" role="status" aria-live="polite"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
 <section id="dashboard" class="hidden"><div class="toolbar"><div><h2 id="dashTitle">Booking enquiries</h2><p class="muted" id="dashSubtitle">Manage guest requests and availability.</p></div><button id="logoutBtn">Sign out</button></div><div class="cards"><div class="panel stat"><span class="muted">New enquiries</span><b id="newCount">0</b></div><div class="panel stat"><span class="muted">Confirmed</span><b id="confirmedCount">0</b></div><div class="panel stat"><span class="muted">Cancelled</span><b id="cancelledCount">0</b></div></div>
 <section id="ownerAnalytics" class="panel hidden" style="margin:18px 0;border:1px solid #c7a15d;background:linear-gradient(145deg,#fffdf7,#f2f0e6)">
  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
@@ -79,10 +103,96 @@ header{background:linear-gradient(110deg,#10251b,#1c4632)!important;border-botto
 const $=s=>document.querySelector(s);let sb,role='owner';
 if(window.ARANYA_SUPABASE_URL&&window.ARANYA_SUPABASE_ANON_KEY&&!ARANYA_SUPABASE_URL.startsWith('PASTE_'))sb=supabase.createClient(ARANYA_SUPABASE_URL,ARANYA_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 function say(t){$('#loginMsg').textContent=t}
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{role=b.dataset.role;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));const owner=role==='owner';$('#passwordField').classList.toggle('hidden',owner);$('#identifierLabel').textContent=owner?'Registered owner email':'Email or phone number';$('#identifier').type='text';$('#identifier').placeholder=owner?'Owner email registered with property':'Email address or verified phone number';$('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';$('#signupBtn').classList.toggle('hidden',role!=='customer');$('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created or enabled by the owner. Use your registered email and password.':'Create an account using your email address or mobile number and a password. Phone sign-up requires SMS verification to be enabled.';say('')});
-$('#loginBtn').onclick=async()=>{if(!sb){say('Supabase is not configured. Add your project URL and public anon/publishable key to config.js.');return}const email=$('#identifier').value.trim();if(!email){say('Enter your registered email.');return}if(role==='owner'){if(email.toLowerCase()!==String(window.ARANYA_OWNER_EMAIL||'').toLowerCase()){say('This email is not configured as the owner email.');return}const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});say(error?error.message:'Secure sign-in link sent. Open the email on this device to continue.');return}
-const pass=$('#password').value;if(!pass){say('Enter your password.');return}const credentials=email.includes('@')?{email,password:pass}:{phone:email,password:pass};const {error}=await sb.auth.signInWithPassword(credentials);if(error){say(error.message);return}localStorage.setItem('aranya_last_activity',String(Date.now()));await openPortal()};
-$('#signupBtn').onclick=async()=>{if(role!=='customer'){say('Agent accounts must be issued by the owner.');return}if(!sb){say('Configure Supabase first.');return}const identifier=$('#identifier').value.trim(),pass=$('#password').value;if(pass.length<8){say('Use a password with at least 8 characters.');return}const isEmail=identifier.includes('@');const isPhone=/^\\+?[0-9][0-9 ()-]{8,16}$/.test(identifier);if(!isEmail&&!isPhone){say('Enter a valid email address or mobile number with country code.');return}const authInput=isEmail?{email:identifier,password:pass,options:{data:{requested_role:'customer'}}}:{phone:identifier.replace(/[ ()-]/g,''),password:pass,options:{data:{requested_role:'customer'}}};const {data,error}=await sb.auth.signUp(authInput);if(error){say(error.message);return}if(data.session){localStorage.setItem('aranya_last_activity',String(Date.now()));say('Account created and signed in successfully.');await openPortal()}else{say(isEmail?'Account created. Verify the email link, then sign in.':'Account created. Enter the SMS verification code sent to your mobile number to finish registration.')}};
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
+ role=b.dataset.role;
+ document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));
+ const owner=role==='owner',customer=role==='customer';
+ $('#passwordField').classList.toggle('hidden',owner);
+ $('#identifierLabel').textContent=owner?'Registered owner email':'Email or phone number';
+ $('#identifier').type='text';
+ $('#identifier').placeholder=owner?'Owner email registered with property':'Enter email address or phone in +91 format';
+ $('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';
+ $('#signupBtn').classList.toggle('hidden',!customer);
+ $('#resendBtn').classList.add('hidden');
+ $('#resetBtn').classList.toggle('hidden',owner);
+ $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Create a customer account with your email and password. Email verification may be required before your first sign-in. Phone registration requires SMS verification to be enabled.';
+ say('');
+});
+function authRedirect(){return location.origin+location.pathname}
+function friendlyAuthError(error){
+ const m=String(error?.message||'Something went wrong. Please try again.');
+ if(/already registered|user already exists/i.test(m))return 'This email/phone already has an account. Choose Sign in instead.';
+ if(/email not confirmed/i.test(m))return 'Please verify your email using the confirmation link sent to your inbox, then sign in.';
+ if(/invalid login credentials/i.test(m))return 'Email/phone or password is incorrect. If you just registered, verify your email first.';
+ if(/rate limit|security purposes|after \d+ seconds/i.test(m))return 'Please wait a little before requesting another email. Check your inbox and spam folder.';
+ if(/phone provider|sms|otp/i.test(m))return 'Phone sign-up is not enabled yet. Please register with email, or ask the property owner to configure an SMS provider.';
+ return m;
+}
+$('#loginBtn').onclick=async()=>{
+ if(!sb){say('The secure login service is not configured. Please contact the property owner.');return}
+ const identifier=$('#identifier').value.trim(),pass=$('#password').value;
+ if(!identifier){say('Enter your registered email address or phone number.');return}
+ if(role==='owner'){
+  if(identifier.toLowerCase()!==String(window.ARANYA_OWNER_EMAIL||'').toLowerCase()){say('This email is not configured as the owner account.');return}
+  $('#loginBtn').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email:identifier.toLowerCase(),options:{emailRedirectTo:authRedirect(),shouldCreateUser:false}});
+  $('#loginBtn').disabled=false;
+  say(error?friendlyAuthError(error):'A secure sign-in link has been sent. Open it on this device. Check spam if it does not arrive.');
+  return;
+ }
+ if(!pass){say('Enter your password.');return}
+ const isEmail=identifier.includes('@');
+ const normalized=isEmail?identifier.toLowerCase():identifier.replace(/[ ()-]/g,'');
+ if(!isEmail&&!/^\+[1-9]\d{7,14}$/.test(normalized)){say('Enter a valid email address or phone number with country code, e.g. +918XXXXXXXXX.');return}
+ $('#loginBtn').disabled=true;
+ const credentials=isEmail?{email:normalized,password:pass}:{phone:normalized,password:pass};
+ const {error}=await sb.auth.signInWithPassword(credentials);
+ $('#loginBtn').disabled=false;
+ if(error){say(friendlyAuthError(error));if(isEmail&&/not confirmed/i.test(error.message))$('#resendBtn').classList.remove('hidden');return}
+ localStorage.setItem('aranya_last_activity',String(Date.now()));
+ await openPortal();
+};
+$('#signupBtn').onclick=async()=>{
+ if(role!=='customer'){say('Customer registration is available only in Customer mode.');return}
+ if(!sb){say('The secure registration service is not configured. Please contact the property owner.');return}
+ const identifier=$('#identifier').value.trim(),pass=$('#password').value;
+ if(pass.length<8){say('Create a password with at least 8 characters.');return}
+ const isEmail=identifier.includes('@');
+ const normalized=isEmail?identifier.toLowerCase():identifier.replace(/[ ()-]/g,'');
+ if(isEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){say('Enter a valid email address.');return}
+ if(!isEmail&&!/^\+[1-9]\d{7,14}$/.test(normalized)){say('For phone registration, include country code, e.g. +918XXXXXXXXX. Email registration is available now.');return}
+ $('#signupBtn').disabled=true;
+ const authInput=isEmail?{email:normalized,password:pass,options:{emailRedirectTo:authRedirect(),data:{requested_role:'customer'}}}:{phone:normalized,password:pass,options:{data:{requested_role:'customer'}}};
+ const {data,error}=await sb.auth.signUp(authInput);
+ $('#signupBtn').disabled=false;
+ if(error){say(friendlyAuthError(error));return}
+ if(data.session){
+  localStorage.setItem('aranya_last_activity',String(Date.now()));
+  say('Your customer account is created. Opening your booking portal…');
+  await openPortal();
+ }else if(isEmail){
+  say('Registration request accepted. Check '+normalized+' for the verification email, including Spam/Promotions. Click Verify Email, return here, then sign in with the same password. If no email arrives, use Resend confirmation email.');
+  $('#resendBtn').classList.remove('hidden');
+ }else{
+  say('Phone registration was accepted. Enter the SMS verification code if prompted. If no code arrives, phone/SMS login must first be enabled by the property owner in Supabase.');
+ }
+};
+$('#resendBtn').onclick=async()=>{
+ const email=$('#identifier').value.trim().toLowerCase();
+ if(!email.includes('@')){say('Enter the email address you registered with.');return}
+ $('#resendBtn').disabled=true;
+ const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:authRedirect()}});
+ $('#resendBtn').disabled=false;
+ say(error?friendlyAuthError(error):'A new verification email has been requested. Check your inbox and Spam/Promotions.');
+};
+$('#resetBtn').onclick=async()=>{
+ const email=$('#identifier').value.trim().toLowerCase();
+ if(!email.includes('@')){say('Enter your registered email address to reset your password.');return}
+ $('#resetBtn').disabled=true;
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirect()});
+ $('#resetBtn').disabled=false;
+ say(error?friendlyAuthError(error):'Password reset email requested. Follow the link in your inbox to choose a new password.');
+};
 $('#activateAgentBtn').onclick=async()=>{const email=$('#agentEmail').value.trim();if(!email){$('#agentManagerMsg').textContent='Enter the agent account email.';return}$('#activateAgentBtn').disabled=true;$('#agentManagerMsg').textContent='Activating agent access…';const {data,error}=await sb.rpc('admin_assign_agent_role',{p_email:email});$('#activateAgentBtn').disabled=false;$('#agentManagerMsg').textContent=error?error.message:(data||'Agent access activated.');if(!error)$('#agentEmail').value=''};
 $('#logoutBtn').onclick=async()=>{await sb.auth.signOut();$('#dashboard').classList.add('hidden');$('#loginPanel').classList.remove('hidden')};$('#refreshBtn').onclick=loadBookings;$('#filter').onchange=loadBookings;
 async function openPortal(){const {data:{user}}=await sb.auth.getUser();if(!user)return;localStorage.setItem('aranya_last_activity',String(Date.now()));const {data:profile,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(error||!profile){say('Your account has no portal role yet. Ask the owner to activate it.');await sb.auth.signOut();return}if(profile.role!==role){say('This account is not registered for '+role+' access.');await sb.auth.signOut();return}$('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#dashTitle').textContent=role==='owner'?'Owner dashboard':role==='agent'?'Agent booking desk':'Customer booking history';$('#dashSubtitle').textContent=role==='customer'?'View your own booking requests.':role==='agent'?'Review guest enquiries, confirmations, invoices and UPI payments.':'Review booking requests and update their status.';$('#agentManager').classList.toggle('hidden',role!=='owner');$('#ownerAnalytics').classList.toggle('hidden',role!=='owner');$('#ownerInventory').classList.toggle('hidden',role!=='owner');await loadBookings();if(role==='owner'){await loadOwnerAnalytics();await loadInventory()}}
