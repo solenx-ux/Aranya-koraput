@@ -651,6 +651,30 @@ body{overflow-x:hidden}
  .booking-right .form-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* Brand subtitle visibility: balanced on phones, tablets and laptops */
+.nav .brand{max-width:none!important;flex-shrink:1!important;min-width:0!important}
+.nav .brand-copy{min-width:0!important;gap:3px!important}
+.nav .brand-name{font-size:clamp(13px,1.35vw,20px)!important;letter-spacing:.035em!important}
+.nav .brand-sub{
+ display:block!important;font-family:'DM Sans',sans-serif!important;
+ font-size:clamp(9px,.85vw,12px)!important;font-weight:600!important;
+ line-height:1.35!important;letter-spacing:.16em!important;
+ color:#536158!important;white-space:nowrap!important;opacity:1!important
+}
+@media(max-width:1050px){
+ .nav .brand-sub{font-size:10px!important;letter-spacing:.14em!important}
+}
+@media(max-width:760px){
+ .nav .brand{flex:1 1 auto!important;max-width:none!important;gap:6px!important}
+ .nav .brand-copy{gap:3px!important}
+ .nav .brand-name{font-size:clamp(11px,3vw,14px)!important;letter-spacing:.02em!important}
+ .nav .brand-sub{font-size:9px!important;letter-spacing:.12em!important}
+}
+@media(max-width:370px){
+ .nav .brand-sub{font-size:8px!important;letter-spacing:.09em!important}
+}
+
 </style></head>
 <body><div class="scroll-progress" id="scrollProgress"></div>
 <div class="topbar">DURUGUDA · KORAPUT · ODISHA &nbsp; | &nbsp; A QUIET PLACE TO FEEL AT HOME</div>
