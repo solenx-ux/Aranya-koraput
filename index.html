@@ -569,6 +569,88 @@ body{overflow-x:hidden}
  .reveal,.reveal.visible{opacity:1;transform:none;transition:none}
 }
 
+
+/* FINAL FIX: non-overlapping navigation and visible stay package cards */
+.nav{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:clamp(10px,1.5vw,24px)!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:88px!important;padding:12px clamp(16px,3vw,48px)!important;
+}
+.nav .brand{display:flex!important;align-items:center!important;flex:0 1 auto!important;
+ min-width:0!important;max-width:28%!important;gap:10px!important;overflow:visible!important}
+.nav .brand-emblem{display:block!important;flex:0 0 clamp(42px,5vw,72px)!important;
+ width:clamp(42px,5vw,72px)!important;height:auto!important;max-height:58px!important}
+.nav .brand-copy{display:flex!important;flex-direction:column!important;min-width:0!important}
+.nav .brand-name{display:block!important;font-size:clamp(13px,1.25vw,19px)!important;
+ line-height:1.12!important;letter-spacing:.035em!important;white-space:nowrap!important}
+.nav .brand-sub{display:block!important;font-size:clamp(7px,.62vw,9px)!important;
+ line-height:1.35!important;letter-spacing:.14em!important;white-space:nowrap!important}
+.nav .navlinks{display:flex!important;flex:1 1 auto!important;min-width:0!important;
+ justify-content:center!important;align-items:center!important;gap:clamp(8px,1.25vw,20px)!important;
+ flex-wrap:wrap!important;font-size:clamp(10px,.85vw,13px)!important;line-height:1.35!important}
+.nav .navlinks a{white-space:nowrap!important}
+.nav .nav-actions{display:flex!important;flex:0 0 auto!important;gap:8px!important;align-items:center!important}
+.nav .portal-cta,.nav .nav-cta{min-height:40px!important;padding:10px clamp(10px,1vw,16px)!important;
+ font-size:clamp(8px,.72vw,11px)!important;white-space:nowrap!important;letter-spacing:.025em!important}
+.booking-wrap{
+ display:grid!important;grid-template-columns:minmax(250px,.78fr) minmax(0,1.42fr)!important;
+ grid-template-areas:"intro package"!important;align-items:start!important;gap:18px!important;
+ max-width:1240px!important;padding:18px!important;overflow:visible!important
+}
+.booking-aside{grid-area:intro!important;min-width:0!important}
+.booking-right{grid-area:package!important;display:flex!important;flex-direction:column!important;
+ gap:20px!important;min-width:0!important;padding:22px!important;border-radius:16px!important;
+ background:#fffdf8!important;color:#17251c!important}
+.booking-packages{display:block!important;min-width:0!important}
+.booking-package-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:14px!important}
+.booking-package-grid>.floor-package{
+ grid-area:auto!important;position:relative!important;display:flex!important;flex-direction:column!important;
+ width:auto!important;min-width:0!important;height:100%!important;margin:0!important;
+ padding:22px!important;overflow:visible!important
+}
+.booking-package-grid>.floor-package h3{font-size:clamp(19px,1.7vw,25px)!important;line-height:1.2!important}
+.booking-package-grid>.floor-package p{font-size:clamp(12px,.95vw,14px)!important;line-height:1.65!important}
+.booking-right>.booking-form{
+ grid-area:auto!important;width:100%!important;min-width:0!important;margin:0!important;
+ padding:28px 0 0!important;border:0!important;border-top:1px solid #ded8ca!important;
+ border-radius:0!important;background:#fffdf8!important;box-shadow:none!important
+}
+.booking-right .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+@media(max-width:1050px){
+ .nav{flex-wrap:wrap!important;row-gap:8px!important}
+ .nav .brand{max-width:none!important;flex:1 1 42%!important}
+ .nav .navlinks{order:3!important;flex:1 0 100%!important}
+ .nav .nav-actions{flex:0 0 auto!important}
+}
+@media(max-width:760px){
+ .nav{min-height:76px!important;height:auto!important;flex-wrap:nowrap!important;
+  padding:10px 12px!important;gap:6px!important}
+ .nav .brand{flex:1 1 auto!important;max-width:none!important;gap:5px!important}
+ .nav .brand-emblem{width:34px!important;height:34px!important;flex:0 0 34px!important}
+ .nav .brand-name{font-size:clamp(9px,2.6vw,13px)!important;letter-spacing:0!important}
+ .nav .brand-sub{font-size:6px!important;letter-spacing:.09em!important}
+ .nav .navlinks{display:none!important}
+ .nav .nav-actions{flex:0 0 auto!important;gap:4px!important}
+ .nav .portal-cta,.nav .nav-cta{min-height:36px!important;padding:8px 7px!important;
+  font-size:clamp(7px,1.8vw,9px)!important;letter-spacing:0!important}
+ .booking-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"intro" "package"!important;
+  gap:12px!important;padding:12px!important}
+ .booking-aside{padding:25px 20px!important}
+ .booking-right{padding:16px!important}
+ .booking-package-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ .booking-package-grid>.floor-package{padding:20px!important}
+ .booking-right>.booking-form{padding:22px 0 0!important}
+ .booking-right .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+}
+@media(max-width:370px){
+ .nav .brand-emblem{width:28px!important;height:28px!important;flex-basis:28px!important}
+ .nav .brand-name{font-size:9px!important}
+ .nav .brand-sub{font-size:5px!important}
+ .nav .portal-cta,.nav .nav-cta{padding:7px 5px!important;font-size:7px!important}
+ .booking-right .form-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
 </style></head>
 <body><div class="scroll-progress" id="scrollProgress"></div>
 <div class="topbar">DURUGUDA · KORAPUT · ODISHA &nbsp; | &nbsp; A QUIET PLACE TO FEEL AT HOME</div>
@@ -601,7 +683,7 @@ body{overflow-x:hidden}
  <p style="font-size:13px;line-height:1.8;color:#eaf0e7;margin-bottom:0">Reserve all 6 private rooms together: 3 AC rooms and 3 Non-AC rooms. This package is for guests who want the complete private-room inventory. Select “All 6 Private Rooms Package” in the enquiry form. Dates are subject to owner confirmation.</p>
 </div></div></div><form class="booking-form" id="bookingForm"><div class="form-grid"><div class="field"><label for="guestName">Your name</label><input id="guestName" name="name" placeholder="Full name" required></div><div class="field"><label for="guestPhone">Mobile number</label><input id="guestPhone" name="phone" inputmode="tel" pattern="[0-9+ -]{10,15}" placeholder="10-digit number" required></div><div class="field"><label for="checkIn">Check-in</label><input id="checkIn" name="check_in" type="date" required></div><div class="field"><label for="checkOut">Check-out</label><input id="checkOut" name="check_out" type="date" required></div><div class="field"><label for="roomType">Booking type</label><select id="roomType" name="room_type" required><option value="">Select booking type</option><option value="AC Private Room">Select private room quantities</option><option value="Non-AC Private Room" hidden>Non-AC Private Room</option><option value="Entire 1st Floor Package">Entire 1st Floor · ₹10,500 room-only rent</option><option value="All 6 Private Rooms Package">All 6 Private Rooms · ₹15,500 room-only rent</option></select></div><div class="form-grid" id="roomMixFields"><div class="field"><label for="acRoomQty">❄️ AC rooms required (₹2,000/night each)</label><select id="acRoomQty" name="ac_room_count"><option value="0">0 rooms</option><option value="1">1 room</option><option value="2">2 rooms</option><option value="3">3 rooms</option></select></div><div class="field"><label for="nonAcRoomQty">🌿 Non-AC rooms required (₹1,500/night each)</label><select id="nonAcRoomQty" name="non_ac_room_count"><option value="0">0 rooms</option><option value="1">1 room</option><option value="2">2 rooms</option><option value="3">3 rooms</option></select></div><small class="field-hint" id="roomMixHint">Choose the number of each room type. Up to 3 AC and 3 Non-AC rooms are available.</small><small class="field-hint" id="dateAvailability" aria-live="polite">Choose check-in and check-out dates to see live room availability.</small></div><div class="field" id="roomCountField" style="display:none"><label for="roomCount">Number of rooms required</label><select id="roomCount" name="room_count"><option value="1">1 room</option><option value="2">2 rooms</option><option value="3">3 rooms</option><option value="4">4 rooms</option><option value="5">5 rooms</option><option value="6">6 rooms</option></select><small class="field-hint" id="roomCountHint">We have 6 private rooms in total.</small></div><div class="field"><label for="guestType">Guest composition</label><select id="guestType" name="guest_type" required><option value="2 adults" data-count="2">2 adults</option><option value="2 adults + 1 child" data-count="3">2 adults + 1 child</option><option value="2 adults + 2 children" data-count="4">2 adults + 2 children</option></select></div><div class="field"><label for="extraGuests">Additional persons (optional)</label><select id="extraGuests" name="extra_guests"><option value="0">No additional person</option><option value="1">1 additional person (+₹500)</option><option value="2">2 additional persons (+₹1,000)</option></select></div></div><div class="field"><label for="foodChoice">Meal preference (optional)</label><select id="foodChoice" name="food_choice"><option value="No meal selected">No meal selected</option><option value="Veg meal - ₹120 per person">Veg meal · ₹120 per person</option><option value="Non-veg meal - ₹150 per person">Non-veg meal · ₹150 per person</option></select></div><div class="field"><label for="mealCount">Number of meals (optional)</label><input id="mealCount" name="meal_count" type="number" min="1" max="20" placeholder="How many meals? (up to 20)"></div><div class="field"><label for="breakfastChoice">🍳 Breakfast required?</label><select id="breakfastChoice" name="breakfast_choice"><option value="No">No</option><option value="Yes">Yes</option></select><small class="field-hint">Breakfast: Puri, Upma and Ghughuni · ₹50 per plate</small></div><div class="field" id="breakfastCountField" style="display:none"><label for="breakfastCount">🥣 Number of breakfast plates</label><input id="breakfastCount" name="breakfast_count" type="number" min="1" max="20" value="1" placeholder="1 to 20 plates"><small class="field-hint">Choose up to 20 plates.</small></div><div class="field"><label for="notes">Anything else? (optional)</label><textarea id="notes" name="notes" rows="2" placeholder="Tell us about your group, arrival time, special requests, kitchen use, or anything we should know."></textarea></div><p class="form-foot" style="padding:10px;background:#f4f0e7;border-radius:4px">Individual rooms accommodate up to 4 guests. Extra-person charges are ₹500 per person, subject to the 4-person room limit. The Entire 1st Floor package is a separate group booking for the complete floor; please specify your total group size in Notes. Please confirm the final guest count with our team.</p><button class="btn" type="submit" style="width:100%">Send booking enquiry ↗</button><div class="form-foot">By submitting, you agree that we may contact you about this enquiry. We will first confirm availability. After you complete payment, your booking will be finalised and an e-bill/receipt will be sent to your WhatsApp or message number. Once availability is confirmed, our team will share payment instructions. Your booking is final after payment is verified, and your invoice or receipt will be shared through WhatsApp.</div><div class="form-result" id="formResult" role="status"></div></form></div></div></div></section>
 </main>
-<footer class="footer" id="contact"><div class="footer-top"><div class="footer-brand"><svg class="footer-emblem" viewBox="0 0 120 76" aria-hidden="true"><path d="M8 59 Q27 25 48 45 Q66 5 91 35 Q105 45 113 59" fill="none" stroke="#d2ad68" stroke-width="3.5"/><path d="M15 59 L35 35 L47 48 L66 22 L91 51 L105 42 L115 59" fill="none" stroke="#e9e4d5" stroke-width="3"/><path d="M48 59 V47 L61 37 L74 47 V59 M57 59 V50 H65 V59" fill="#d2ad68"/><path d="M17 58 L17 39 L8 52 H14 L5 61 H27 L20 52 H25 Z M99 57 L99 36 L90 50 H96 L87 60 H110 L102 50 H107 Z" fill="#d2ad68"/></svg><h3>ARANYA KORAPUT</h3><p>Where Nature Feels Like Home.<br>Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021</p></div><div><p><b style="color:#eee5d5">GET IN TOUCH</b><br><a href="tel:+918320727954">+91 83207 27954</a><br><a href="tel:+919937723952">+91 99377 23952</a><br><a href="https://wa.me/918320727954" target="_blank" rel="noopener">WhatsApp us ↗</a></p></div><div><p><b style="color:#eee5d5">PLAN YOUR VISIT</b><br>Check-in: 12:00 PM<br>Check-out: 11:00 AM<br><a href="https://www.google.com/maps/search/?api=1&query=Shree+Gopal+Building+Highway+Home+Chai+Cafe+near+Bimal+Bazar+Duruguda+Koraput+Odisha+764021" target="_blank" rel="noopener">Get directions ↗</a></p></div></div><div class="footer-bottom"><span>© 2026 ARANYA KORAPUT. All rights reserved.</span><span>Thoughtfully hosted in Koraput, Odisha.</span><a class="admin-link" href="admin.html">Owner · Customer Login ↗</a></div></footer>
+<footer class="footer" id="contact"><div class="footer-top"><div class="footer-brand"><svg class="footer-emblem" viewBox="0 0 120 76" aria-hidden="true"><path d="M8 59 Q27 25 48 45 Q66 5 91 35 Q105 45 113 59" fill="none" stroke="#d2ad68" stroke-width="3.5"/><path d="M15 59 L35 35 L47 48 L66 22 L91 51 L105 42 L115 59" fill="none" stroke="#e9e4d5" stroke-width="3"/><path d="M48 59 V47 L61 37 L74 47 V59 M57 59 V50 H65 V59" fill="#d2ad68"/><path d="M17 58 L17 39 L8 52 H14 L5 61 H27 L20 52 H25 Z M99 57 L99 36 L90 50 H96 L87 60 H110 L102 50 H107 Z" fill="#d2ad68"/></svg><h3>ARANYA KORAPUT</h3><p>Where Nature Feels Like Home.<br>Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021</p></div><div><p><b style="color:#eee5d5">GET IN TOUCH</b><br><a href="tel:+918320727954">+91 83207 27954</a><br><a href="tel:+919937723952">+91 99377 23952</a><br><a href="https://wa.me/918320727954" target="_blank" rel="noopener">WhatsApp us ↗</a></p></div><div><p><b style="color:#eee5d5">PLAN YOUR VISIT</b><br>Check-in: 11:00 AM<br>Check-out: 9:00 AM<br><a href="https://www.google.com/maps/search/?api=1&query=Shree+Gopal+Building+Highway+Home+Chai+Cafe+near+Bimal+Bazar+Duruguda+Koraput+Odisha+764021" target="_blank" rel="noopener">Get directions ↗</a></p></div></div><div class="footer-bottom"><span>© 2026 ARANYA KORAPUT. All rights reserved.</span><span>Thoughtfully hosted in Koraput, Odisha.</span><a class="admin-link" href="admin.html">Owner · Customer Login ↗</a></div></footer>
 <div class="mobile-book"><span>Plan your stay · from ₹1,500</span><a class="btn" href="#booking">Enquire ↗</a></div>
 <div class="touch-toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
