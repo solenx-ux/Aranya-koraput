@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://aranya-koraput.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ARANYA KORAPUT"><meta property="og:title" content="ARANYA KORAPUT | Premium Homestay in Koraput, Odisha"><meta property="og:description" content="Discover a premium homestay in Duruguda, Koraput, Odisha, with 3 AC and 3 non-AC private rooms, optional meals and warm local hospitality. Enquire directly for your stay."><meta property="og:url" content="https://aranya-koraput.vercel.app/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Premium Homestay in Koraput, Odisha | ARANYA KORAPUT"><meta name="twitter:description" content="Discover 3 AC and 3 non-AC private rooms, optional meals and warm hospitality at ARANYA KORAPUT in Duruguda, Koraput, Odisha.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"LodgingBusiness","name":"ARANYA KORAPUT","description":"ARANYA KORAPUT is a premium homestay in Duruguda, Koraput, Odisha, offering private AC and non-AC rooms, optional meals and warm hospitality.","url":"https://aranya-koraput.vercel.app/","telephone":["+91 83207 27954","+91 99377 23952"],"priceRange":"₹1,500–₹2,000 per night","address":{"@type":"PostalAddress","streetAddress":"Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda","addressLocality":"Koraput","addressRegion":"Odisha","postalCode":"764021","addressCountry":"IN"},"checkinTime":"12:00","checkoutTime":"11:00","amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":true},{"@type":"LocationFeatureSpecification","name":"Parking","value":true},{"@type":"LocationFeatureSpecification","name":"CCTV in common areas","value":true}]}
+{"@context":"https://schema.org","@type":"LodgingBusiness","name":"ARANYA KORAPUT","description":"ARANYA KORAPUT is a premium homestay in Duruguda, Koraput, Odisha, offering private AC and non-AC rooms, optional meals and warm hospitality.","url":"https://aranya-koraput.vercel.app/","telephone":["+91 83207 27954","+91 99377 23952"],"priceRange":"₹1,500–₹2,000 per night","address":{"@type":"PostalAddress","streetAddress":"Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda","addressLocality":"Koraput","addressRegion":"Odisha","postalCode":"764021","addressCountry":"IN"},"checkinTime":"11:00","checkoutTime":"09:00","amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Wi-Fi","value":true},{"@type":"LocationFeatureSpecification","name":"Parking","value":true},{"@type":"LocationFeatureSpecification","name":"CCTV in common areas","value":true}]}
 </script>
 <title>Premium Homestay in Koraput, Odisha | ARANYA KORAPUT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -492,6 +492,83 @@ section:not(.booking){background-color:#f5f4ec;background-image:radial-gradient(
  .nav-cta{padding:9px 9px;font-size:8px}
 }
 
+
+/* Final responsive layout corrections */
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{overflow-x:hidden}
+.nav{display:grid!important;grid-template-columns:minmax(190px,auto) minmax(0,1fr) auto;column-gap:clamp(10px,1.8vw,26px);width:100%;padding-inline:clamp(16px,4vw,64px);height:82px}
+.brand{min-width:0;max-width:100%;gap:9px}
+.brand-emblem{width:44px;flex:0 0 44px}
+.brand-copy{min-width:0;display:flex;flex-direction:column}
+.brand-name{font-size:clamp(12px,1.35vw,17px);letter-spacing:.055em;white-space:nowrap;line-height:1.2}
+.brand-sub{font-size:8px;letter-spacing:.2em;white-space:nowrap}
+.navlinks{display:flex!important;min-width:0;justify-content:center;align-items:center;gap:clamp(10px,1.45vw,22px);font-size:clamp(10px,.85vw,12px);white-space:nowrap}
+.nav-actions{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.portal-cta{padding:11px 13px;font-size:9px;white-space:nowrap}
+.nav-cta{padding:12px 15px;font-size:10px;white-space:nowrap}
+.booking-wrap{grid-template-columns:minmax(250px,.72fr) minmax(0,1.5fr);align-items:stretch}
+.booking-right{min-width:0}
+.booking-package-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+.booking-package-grid .floor-package{width:100%;min-width:0;margin:0!important}
+.booking-packages-heading h3{font-size:30px;line-height:1.15}
+.booking-package-grid .floor-package h3{font-size:clamp(21px,2vw,27px)!important}
+.booking-package-grid .floor-package p{font-size:13px!important;line-height:1.75!important}
+.booking-form{min-width:0}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{min-width:0}
+.field input,.field select,.field textarea{width:100%;max-width:100%}
+.room-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.amenity-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:1050px){
+ .nav{grid-template-columns:minmax(0,1fr) auto;height:76px;padding-inline:14px;column-gap:8px}
+ .navlinks{display:none!important}
+ .brand{max-width:100%;gap:6px}
+ .brand-emblem{width:36px;flex-basis:36px}
+ .brand-name{font-size:clamp(10px,2vw,14px);letter-spacing:.035em}
+ .brand-sub{font-size:7px;letter-spacing:.13em}
+ .nav-actions{gap:5px}
+ .portal-cta{padding:10px 9px;font-size:8px}
+ .nav-cta{padding:11px 10px;font-size:9px}
+ .booking-wrap{grid-template-columns:1fr}
+ .booking-aside{padding:30px}
+ .booking-right{padding:22px}
+}
+@media(max-width:600px){
+ .nav{height:70px;padding-inline:10px;grid-template-columns:minmax(0,1fr) auto;column-gap:5px}
+ .brand{gap:5px;overflow:visible}
+ .brand-emblem{width:30px;height:30px;flex:0 0 30px}
+ .brand-name{font-size:clamp(9px,2.7vw,12px);letter-spacing:.015em}
+ .brand-sub{font-size:6px;letter-spacing:.10em}
+ .nav-actions{gap:4px}
+ .portal-cta{min-height:36px;padding:8px 7px;font-size:7px;letter-spacing:.025em}
+ .nav-cta{min-height:36px;padding:9px 8px;font-size:7px;letter-spacing:.025em}
+ .booking{padding:58px 4%}
+ .booking-right{padding:16px}
+ .booking-packages-heading h3{font-size:27px}
+ .booking-package-grid{grid-template-columns:1fr!important}
+ .booking-package-grid .floor-package{padding:20px!important}
+ .booking-form{padding:22px 0 0!important}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .field label{font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+ .field input,.field select{padding:12px 8px;font-size:12px}
+ .room-grid{grid-template-columns:1fr}
+ .amenity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .nav{padding-inline:7px}
+ .brand-emblem{display:none}
+ .brand-name{font-size:9px}
+ .portal-cta{font-size:6.5px;padding-inline:6px}
+ .nav-cta{font-size:6.5px;padding-inline:7px}
+ .form-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .reveal,.reveal.visible{opacity:1;transform:none;transition:none}
+}
+
 </style></head>
 <body><div class="scroll-progress" id="scrollProgress"></div>
 <div class="topbar">DURUGUDA · KORAPUT · ODISHA &nbsp; | &nbsp; A QUIET PLACE TO FEEL AT HOME</div>
@@ -516,7 +593,7 @@ section:not(.booking){background-color:#f5f4ec;background-image:radial-gradient(
   </div>
  </div>
 </section>
-<section class="policy" id="booking-policy" style="padding:36px 20px;background:#f4f0e7"><div style="max-width:1000px;margin:auto;background:#fffdf8;border:1px solid #ded4bd;border-radius:14px;padding:24px"><div class="eyebrow">Booking terms</div><h2 class="serif">Advance payment & cancellation policy</h2><p><strong>Bookings of more than 2 rooms:</strong> A 40% advance payment of the booking amount is required to secure the reservation. The remaining balance is payable as communicated by our team. This requirement also applies to the Entire 1st Floor and All 6 Private Rooms packages.</p><p><strong>Cancellation:</strong> If you are unable to arrive due to any issue, you must inform us at least 6 hours before the scheduled check-in time. In that case, ARANYA KORAPUT will retain 40% of the total payment received and refund the remaining 60% to you. Please contact us directly to request cancellation and arrange the refund. If notice is given less than 6 hours before check-in, this refund arrangement does not apply; please contact us to discuss your situation.</p><p style="font-size:12px;color:#716b60">All reservations remain subject to availability and confirmation by ARANYA KORAPUT.</p></div></section><section class="booking" id="booking"><div class="section-head reveal"><div class="eyebrow">Make your plans</div><h2>Your Koraput stay begins here.</h2><p>Send a booking enquiry. Our team will contact you to confirm availability and your reservation.</p></div><div class="booking-wrap reveal"><div class="booking-aside"><div class="eyebrow">A warm welcome awaits</div><h2 class="serif">Let's make room for a good stay.</h2><p>Choose your dates, room and guest composition. We will check availability and contact you. Payment is requested only after we confirm your room.</p><div class="contact-line">⌖ &nbsp; Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021<br>◷ &nbsp; Check-in: 12:00 PM<br>◷ &nbsp; Check-out: 11:00 AM<br>✆ &nbsp; +91 83207 27954</div></div><div class="booking-right"><div class="booking-packages"><div class="booking-packages-heading"><div class="eyebrow">Exclusive stay options</div><h3 class="serif">Choose your complete-stay package</h3><p>Two ways to enjoy more of ARANYA KORAPUT. Both package prices are room-only rent.</p></div><div class="booking-package-grid"><div class="floor-package" style="background:linear-gradient(135deg,#142b22,#294838);color:#fff;padding:22px;border-radius:14px;margin:22px 0;box-shadow:0 18px 40px #142b2233"><div style="font-size:10px;letter-spacing:.2em;color:#ff9a4d">EXCLUSIVE PRIVATE BOOKING</div><h3 class="serif" style="font-size:27px;margin:8px 0">Book the Entire 1st Floor</h3><div style="font:600 25px 'DM Sans';color:#ff9a4d">₹10,500 <small style="font-size:11px;font-weight:400;color:#fff5e9">room-only rent · per booking</small></div><p style="font-size:13px;line-height:1.8;color:#e4e9e2;margin-bottom:0">Includes 2 AC rooms, 2 Non-AC rooms, a dormitory for 10 individuals, main hall with TV and sofa set, common puja room and kitchen. Select this option in the enquiry form to request the complete floor. The package price is room-only rent; meals and breakfast are charged separately.</p></div>
+<section class="policy" id="booking-policy" style="padding:36px 20px;background:#f4f0e7"><div style="max-width:1000px;margin:auto;background:#fffdf8;border:1px solid #ded4bd;border-radius:14px;padding:24px"><div class="eyebrow">Booking terms</div><h2 class="serif">Advance payment & cancellation policy</h2><p><strong>Bookings of more than 2 rooms:</strong> A 40% advance payment of the booking amount is required to secure the reservation. The remaining balance is payable as communicated by our team. This requirement also applies to the Entire 1st Floor and All 6 Private Rooms packages.</p><p><strong>Cancellation:</strong> If you are unable to arrive due to any issue, you must inform us at least 6 hours before the scheduled check-in time. In that case, ARANYA KORAPUT will retain 40% of the total payment received and refund the remaining 60% to you. Please contact us directly to request cancellation and arrange the refund. If notice is given less than 6 hours before check-in, this refund arrangement does not apply; please contact us to discuss your situation.</p><p style="font-size:12px;color:#716b60">All reservations remain subject to availability and confirmation by ARANYA KORAPUT.</p></div></section><section class="booking" id="booking"><div class="section-head reveal"><div class="eyebrow">Make your plans</div><h2>Your Koraput stay begins here.</h2><p>Send a booking enquiry. Our team will contact you to confirm availability and your reservation.</p></div><div class="booking-wrap reveal"><div class="booking-aside"><div class="eyebrow">A warm welcome awaits</div><h2 class="serif">Let's make room for a good stay.</h2><p>Choose your dates, room and guest composition. We will check availability and contact you. Payment is requested only after we confirm your room.</p><div class="contact-line">⌖ &nbsp; Shree Gopal Building, Highway Home Chai & Café, near Bimal Bazar, Duruguda, Koraput, Odisha 764021<br>◷ &nbsp; Check-in: 11:00 AM<br>◷ &nbsp; Check-out: 9:00 AM<br>✆ &nbsp; +91 83207 27954</div></div><div class="booking-right"><div class="booking-packages"><div class="booking-packages-heading"><div class="eyebrow">ARANYA KORAPUT · PRIVATE BOOKINGS</div><h3 class="serif">Stay Packages</h3><p>Choose the complete space that suits your group. Both prices are room-only rent; meals and breakfast are charged separately.</p></div><div class="booking-package-grid"><div class="floor-package" style="background:linear-gradient(135deg,#142b22,#294838);color:#fff;padding:22px;border-radius:14px;margin:22px 0;box-shadow:0 18px 40px #142b2233"><div style="font-size:10px;letter-spacing:.2em;color:#ff9a4d">EXCLUSIVE PRIVATE BOOKING</div><h3 class="serif" style="font-size:27px;margin:8px 0">Book the Entire 1st Floor</h3><div style="font:600 25px 'DM Sans';color:#ff9a4d">₹10,500 <small style="font-size:11px;font-weight:400;color:#fff5e9">room-only rent · per booking</small></div><p style="font-size:13px;line-height:1.8;color:#e4e9e2;margin-bottom:0">Includes 2 AC rooms, 2 Non-AC rooms, a dormitory for 10 individuals, main hall with TV and sofa set, common puja room and kitchen. Select this option in the enquiry form to request the complete floor. The package price is room-only rent; meals and breakfast are charged separately.</p></div>
 <div class="floor-package" style="background:linear-gradient(135deg,#183a29,#42634a);color:#fff;padding:22px;border-radius:14px;margin:22px 0;box-shadow:0 18px 40px #142b2233">
  <div style="font-size:10px;letter-spacing:.2em;color:#f4c77c">EXCLUSIVE WHOLE-PROPERTY BOOKING</div>
  <h3 class="serif" style="font-size:27px;margin:8px 0">Book All 6 Private Rooms</h3>
