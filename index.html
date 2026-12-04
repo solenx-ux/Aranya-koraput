@@ -533,7 +533,7 @@ acRoomQty.addEventListener('change',syncRoomMix);nonAcRoomQty.addEventListener('
 const extraHint=document.createElement('small');extraHint.className='field-hint';extraHint.setAttribute('aria-live','polite');extraSelect.closest('.field').appendChild(extraHint);
 function updateExtraGuestOptions(){
  const whole=roomSelect.value==='Entire 1st Floor Package'||roomSelect.value==='All 6 Private Rooms Package';
- const roomCountField=$('#roomCountField');roomCountField.style.display=(!whole&&roomSelect.value)?'grid':'none';
+ const roomCountField=$('#roomCountField');roomCountField.style.display='none';
  const maxRooms=6;
  [...roomCountSelect.options].forEach(o=>{o.disabled=whole||Number(o.value)>maxRooms});
  if(Number(roomCountSelect.value)>maxRooms)roomCountSelect.value='1';
@@ -571,13 +571,13 @@ $('#bookingForm').addEventListener('submit',async e=>{
     if(bad){const item=(availability||[]).find(x=>x.room_type===bad[0]);toast(bad[0]+': only '+Number(item?.available_rooms||0)+' available.');btn.disabled=false;btn.textContent='Send booking enquiry ↗';await refreshRoomAvailability();return}
    }
    const ref='AK'+Date.now().toString().slice(-7);
-   const {data:{user:authUser}}=await window.aranyaSupabase.auth.getUser(); const payload={user_id:authUser?.id||null,reference:ref,guest_name:data.name,phone:data.phone,check_in:data.check_in,check_out:data.check_out,room_type:data.room_type,room_count:roomCount,booking_type:wholeProperty?'entire_floor':'individual_room',guest_type:data.guest_type,guest_count:wholeProperty?null:baseGuests+extra,extra_person_count:wholeProperty?0:extra,extra_person_charge:wholeProperty?0:extra*500,food_choice:data.food_choice||null,meal_count:data.meal_count?Number(data.meal_count):null,notes:[data.notes,(data.breakfast_choice==='Yes'?`BREAKFAST: ${Number(data.breakfast_count||0)} plates of Puri, Upma and Ghughuni at ₹50 per plate (₹${Number(data.breakfast_count||0)*50}).`:'BREAKFAST: Not required.'),allSixRooms?'PACKAGE: All 6 private rooms (3 AC + 3 Non-AC), quoted package price ₹15,500.':null].filter(Boolean).join(' | ')||null,status:'enquiry'};
+   const {data:{user:authUser}}=await window.aranyaSupabase.auth.getUser(); const payload={user_id:authUser?.id||null,reference:ref,guest_name:data.name,phone:data.phone,check_in:data.check_in,check_out:data.check_out,room_type:data.room_type,room_count:roomCount,ac_room_count:wholeProperty?null:Number(data.ac_room_count||0),non_ac_room_count:wholeProperty?null:Number(data.non_ac_room_count||0),booking_type:wholeProperty?'entire_floor':'individual_room',guest_type:data.guest_type,guest_count:wholeProperty?null:baseGuests+extra,extra_person_count:wholeProperty?0:extra,extra_person_charge:wholeProperty?0:extra*500,food_choice:data.food_choice||null,meal_count:data.meal_count?Number(data.meal_count):null,notes:[data.notes,(data.breakfast_choice==='Yes'?`BREAKFAST: ${Number(data.breakfast_count||0)} plates of Puri, Upma and Ghughuni at ₹50 per plate (₹${Number(data.breakfast_count||0)*50}).`:'BREAKFAST: Not required.'),allSixRooms?'PACKAGE: All 6 private rooms (3 AC + 3 Non-AC), quoted package price ₹15,500.':null].filter(Boolean).join(' | ')||null,status:'enquiry'};
    const {error}=await window.aranyaSupabase.from('bookings').insert(payload);
    if(error) throw error;
    const msg=`Hello Aranya Koraput, my booking enquiry reference is ${ref}.%0AName: ${encodeURIComponent(data.name)}%0ACheck-in: ${data.check_in}%0ACheck-out: ${data.check_out}%0ARoom/package: ${encodeURIComponent(data.room_type)}%0ANumber of rooms: ${wholeFloor?'Entire 1st Floor package':allSixRooms?'All 6 Private Rooms package':roomCount}%0AGuests: ${encodeURIComponent(data.guest_type)}%0AExtra persons: ${extra}%0AMeal: ${encodeURIComponent(data.food_choice||'Not selected')}%0AMeal count: ${encodeURIComponent(data.meal_count||'Not specified')}%0ABreakfast: ${encodeURIComponent(data.breakfast_choice==='Yes'?data.breakfast_count+' plates at ₹50 each':'Not required')}`;
    $('#formResult').style.display='block';
    $('#formResult').innerHTML=`<b>Your enquiry has been received.</b><br>Reference: ${ref}<br>We will check availability and contact you before requesting payment.<br><br><a style="font-weight:700;text-decoration:underline" target="_blank" rel="noopener" href="https://wa.me/918320727954?text=${msg}">Send enquiry details on WhatsApp ↗</a>`;
-   form.reset();roomCountSelect.value='1';updateExtraGuestOptions();toast('Enquiry received successfully');
+   form.reset();roomCountSelect.value='1';acRoomQty.value='0';nonAcRoomQty.value='0';$('#roomMixFields').style.display='grid';updateExtraGuestOptions();toast('Enquiry received successfully');
  }catch(err){console.error(err);$('#formResult').style.display='block';$('#formResult').textContent='We could not submit your enquiry. Please try WhatsApp or call us.';toast('Submission failed')}
  finally{btn.disabled=false;btn.textContent='Send booking enquiry ↗'}
 });
