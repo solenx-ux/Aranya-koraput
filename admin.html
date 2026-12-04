@@ -108,15 +108,15 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));
  const owner=role==='owner',customer=role==='customer';
  $('#passwordField').classList.toggle('hidden',owner);
- $('#identifierLabel').textContent=owner?'Registered owner email':'Email address or mobile number';
- $('#identifier').type='text';
- $('#identifier').placeholder=owner?'Owner email registered with property':'Email address or 10-digit Indian mobile number';
+ $('#identifierLabel').textContent=owner?'Registered owner email':'Customer email address';
+ $('#identifier').type='email';
+ $('#identifier').placeholder=owner?'Owner email registered with property':'you@example.com';
  $('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';
  $('#signupBtn').classList.toggle('hidden',!customer);
  $('#resendBtn').classList.add('hidden');
  $('#otpField').classList.add('hidden');$('#otpActions').classList.add('hidden');
  $('#resetBtn').classList.toggle('hidden',owner);
- $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Create an account with your email or mobile number and password. We will send a 6-digit OTP. Verify it to activate your customer account and sign in.';
+ $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Enter your email address and password. Create an account to receive a 6-digit code by email, verify it here, then access your customer booking history.';
  say('');
 });
 function authRedirect(){return location.origin+location.pathname}
@@ -154,7 +154,7 @@ $('#loginBtn').onclick=async()=>{
  const isEmail=identifier.includes('@');
  const normalized=isEmail?identifier.toLowerCase():normalizeCustomerPhone(identifier);
  if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address.');return}
- if(!isEmail&&!normalized){say('Enter a valid 10-digit Indian mobile number. +91 will be added automatically.');return}
+ if(!isEmail){say('Customer accounts use email addresses only. Enter a valid email address.');return}
  $('#loginBtn').disabled=true;
  const credentials=isEmail?{email:normalized,password:pass}:{phone:normalized,password:pass};
  const {error}=await sb.auth.signInWithPassword(credentials);
@@ -174,9 +174,8 @@ $('#signupBtn').onclick=async()=>{
  if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address, for example name@example.com.');return}
  if(!isEmail&&!normalized){say('Enter a valid 10-digit Indian mobile number. +91 will be added automatically.');return}
  $('#signupBtn').disabled=true;
- const authInput=isEmail
-  ?{email:normalized,password:pass,options:{data:{requested_role:'customer'}}}
-  :{phone:normalized,password:pass,options:{data:{requested_role:'customer'}}};
+ const authInput={email:normalized,password:pass,options:{emailRedirectTo:'https://www.aranyakoraput.in/admin.html?portal=customer',data:{requested_role:'customer'}}};
+ say('Creating your secure customer account and sending your verification code…');
  const {data,error}=await sb.auth.signUp(authInput);
  $('#signupBtn').disabled=false;
  if(error){say(friendlyAuthError(error));return}
@@ -189,16 +188,14 @@ $('#signupBtn').onclick=async()=>{
  $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
  $('#resendBtn').classList.remove('hidden');
  $('#otpCode').value='';$('#otpCode').focus();
- say(isEmail?'A 6-digit verification code has been sent to '+normalized+'. Enter it above to verify your email and sign in.':'A 6-digit SMS code has been requested for '+normalized+'. Enter it above to verify your mobile number and sign in.');
+ say('A 6-digit verification code has been sent to '+normalized+'. Enter the code above to verify your email and activate your customer account.');
 };
 $('#verifyOtpBtn').onclick=async()=>{
  if(!sb||!pendingCustomerOtp){say('Create your customer account first to request an OTP.');return}
  const token=$('#otpCode').value.trim();
  if(!/^\d{6}$/.test(token)){say('Enter the 6-digit OTP.');return}
  $('#verifyOtpBtn').disabled=true;
- const {data,error}=await sb.auth.verifyOtp(pendingCustomerOtp.isEmail
-  ?{email:pendingCustomerOtp.identifier,token,type:'signup'}
-  :{phone:pendingCustomerOtp.identifier,token,type:'sms'});
+ const {data,error}=await sb.auth.verifyOtp({email:pendingCustomerOtp.identifier,token,type:'signup'});
  $('#verifyOtpBtn').disabled=false;
  if(error){say(friendlyAuthError(error));return}
  if(!data.session){say('OTP verified, but no active session was returned. Please sign in using your new account.');return}
@@ -210,9 +207,7 @@ $('#resendBtn').onclick=async()=>{
  const pending=pendingCustomerOtp;
  if(!pending){say('Create your customer account first, then request an OTP.');return}
  $('#resendBtn').disabled=true;
- const {error}=await sb.auth.resend(pending.isEmail
-  ?{type:'signup',email:pending.identifier}
-  :{type:'signup',phone:pending.identifier});
+ const {error}=await sb.auth.resend({type:'signup',email:pending.identifier});
  $('#resendBtn').disabled=false;
  say(error?friendlyAuthError(error):'A new 6-digit OTP has been requested. Check your email inbox/spam or SMS messages.');
 };
@@ -226,7 +221,8 @@ $('#resetBtn').onclick=async()=>{
 };
 $('#activateAgentBtn').onclick=async()=>{const email=$('#agentEmail').value.trim();if(!email){$('#agentManagerMsg').textContent='Enter the agent account email.';return}$('#activateAgentBtn').disabled=true;$('#agentManagerMsg').textContent='Activating agent access…';const {data,error}=await sb.rpc('admin_assign_agent_role',{p_email:email});$('#activateAgentBtn').disabled=false;$('#agentManagerMsg').textContent=error?error.message:(data||'Agent access activated.');if(!error)$('#agentEmail').value=''};
 $('#logoutBtn').onclick=async()=>{await sb.auth.signOut();$('#dashboard').classList.add('hidden');$('#loginPanel').classList.remove('hidden')};$('#refreshBtn').onclick=loadBookings;$('#filter').onchange=loadBookings;
-async function openPortal(){const {data:{user}}=await sb.auth.getUser();if(!user)return;localStorage.setItem('aranya_last_activity',String(Date.now()));const {data:profile,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(error||!profile){say('Your account has no portal role yet. Ask the owner to activate it.');await sb.auth.signOut();return}if(profile.role!==role){say('This account is not registered for '+role+' access.');await sb.auth.signOut();return}$('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#dashTitle').textContent=role==='owner'?'Owner dashboard':role==='agent'?'Agent booking desk':'Customer booking history';$('#dashSubtitle').textContent=role==='customer'?'View your own booking requests.':role==='agent'?'Review guest enquiries, confirmations, invoices and UPI payments.':'Review booking requests and update their status.';$('#agentManager').classList.toggle('hidden',role!=='owner');$('#ownerAnalytics').classList.toggle('hidden',role!=='owner');$('#ownerInventory').classList.toggle('hidden',role!=='owner');await loadBookings();if(role==='owner'){await loadOwnerAnalytics();await loadInventory()}}
+async function openPortal(){const {data:{user}}=await sb.auth.getUser();if(!user)return;localStorage.setItem('aranya_last_activity',String(Date.now()));const {data:profile,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(error||!profile){say('Your account has no portal role yet. Ask the owner to activate it.');await sb.auth.signOut();return}if(profile.role!==role){say('This account is not registered for '+role+' access.');await sb.auth.signOut();return}$('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#dashTitle').textContent=role==='owner'?'Owner dashboard':role==='agent'?'Agent booking desk':'Your bookings';
+ const portalBrand=document.querySelector('.portal-header-brand span:not(.portal-emblem)');if(portalBrand)portalBrand.textContent=role==='customer'?'GUEST ACCOUNT · ARANYA KORAPUT':role==='agent'?'AGENT BOOKING DESK · ARANYA KORAPUT':'OWNER PORTAL · ARANYA KORAPUT';$('#dashSubtitle').textContent=role==='customer'?'View your own booking requests.':role==='agent'?'Review guest enquiries, confirmations, invoices and UPI payments.':'Review booking requests and update their status.';$('#agentManager').classList.toggle('hidden',role!=='owner');$('#ownerAnalytics').classList.toggle('hidden',role!=='owner');$('#ownerInventory').classList.toggle('hidden',role!=='owner');await loadBookings();if(role==='owner'){await loadOwnerAnalytics();await loadInventory()}}
 async function loadBookings(){if(!sb)return;let q=sb.from('bookings').select('*').order('created_at',{ascending:false}).limit(200);if(role==='customer'){const {data:{user}}=await sb.auth.getUser();q=q.eq('user_id',user.id)}const {data,error}=await q;if(error){$('#bookings').textContent=error.message;return}const rows=data||[];$('#newCount').textContent=rows.filter(x=>x.status==='enquiry').length;$('#confirmedCount').textContent=rows.filter(x=>x.status==='confirmed').length;$('#cancelledCount').textContent=rows.filter(x=>x.status==='cancelled').length;const f=$('#filter').value,show=f==='all'?rows:rows.filter(x=>x.status===f);$('#bookings').innerHTML=show.length?show.map(b=>`<article class="panel booking"><div class="booking-top"><div><b>${esc(b.guest_name)}</b><div class="muted">${esc(b.reference)} · ${esc(b.phone)}</div></div><span class="pill">${esc(b.status)}</span></div><p class="muted">${esc(b.room_type)} · ${Number(b.room_count||1)} room(s) · ${esc(b.guest_type||'Group booking')}<br>${esc(b.check_in)} → ${esc(b.check_out)}<br>Guests: ${b.guest_count??'Group size to confirm'}<br>Extra-person charge: ₹${b.extra_person_charge||0}<br>Food: ${esc(b.food_choice||'Not selected')}<br>Notes: ${esc(b.notes||'None')}</p>${role!=='customer'?`<div class="actions"><button class="success" onclick="changeStatus('${b.id}','confirmed')">Confirm</button><button class="danger" onclick="changeStatus('${b.id}','cancelled')">Cancel</button><button onclick="receipt('${b.id}')">Prepare WhatsApp + UPI</button></div><div id="receipt-${b.id}"></div>`:''}</article>`).join(''):'<p class="muted">No bookings in this view.</p>'}
 let ownerBookingsChart=null;
 const moneyINR=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
