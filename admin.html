@@ -151,12 +151,10 @@ $('#loginBtn').onclick=async()=>{
   return;
  }
  if(!pass){say('Enter your password.');return}
- const isEmail=identifier.includes('@');
- const normalized=isEmail?identifier.toLowerCase():normalizeCustomerPhone(identifier);
- if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address.');return}
- if(!isEmail){say('Customer accounts use email addresses only. Enter a valid email address.');return}
+ const normalized=identifier.toLowerCase();
+ if(!validCustomerEmail(normalized)){say('Enter a valid email address.');return}
  $('#loginBtn').disabled=true;
- const credentials=isEmail?{email:normalized,password:pass}:{phone:normalized,password:pass};
+ const credentials={email:normalized,password:pass};
  const {error}=await sb.auth.signInWithPassword(credentials);
  $('#loginBtn').disabled=false;
  if(error){say(friendlyAuthError(error));if(isEmail&&/not confirmed/i.test(error.message))$('#resendBtn').classList.remove('hidden');return}
