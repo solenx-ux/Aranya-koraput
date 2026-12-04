@@ -547,7 +547,7 @@ $('#bookingForm').addEventListener('submit',async e=>{
  if(!window.aranyaSupabase){$('#formResult').style.display='block';$('#formResult').textContent='Website setup is not complete yet. Please contact us directly on WhatsApp.';return}
  btn.disabled=true;btn.textContent='Sending enquiry…';
  try{
-   if(!wholeFloor){
+   if(!wholeProperty){
     const {data:availability,error:availabilityError}=await window.aranyaSupabase.rpc('get_room_availability',{p_check_in:data.check_in,p_check_out:data.check_out});
     if(availabilityError)throw availabilityError;
     const selected=(availability||[]).find(x=>x.room_type===data.room_type);
