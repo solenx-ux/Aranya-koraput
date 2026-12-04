@@ -167,10 +167,8 @@ $('#signupBtn').onclick=async()=>{
  if(!sb){say('The secure registration service is not configured.');return}
  const identifier=$('#identifier').value.trim(),pass=$('#password').value;
  if(pass.length<8){say('Create a password with at least 8 characters.');return}
- const isEmail=identifier.includes('@');
- const normalized=isEmail?identifier.toLowerCase():normalizeCustomerPhone(identifier);
- if(isEmail&&!validCustomerEmail(normalized)){say('Enter a valid email address, for example name@example.com.');return}
- if(!isEmail&&!normalized){say('Enter a valid 10-digit Indian mobile number. +91 will be added automatically.');return}
+ const normalized=identifier.toLowerCase();
+ if(!validCustomerEmail(normalized)){say('Enter a valid email address, for example name@example.com.');return}
  $('#signupBtn').disabled=true;
  const authInput={email:normalized,password:pass,options:{emailRedirectTo:'https://www.aranyakoraput.in/admin.html?portal=customer',data:{requested_role:'customer'}}};
  say('Creating your secure customer account and sending your verification code…');
@@ -182,7 +180,7 @@ $('#signupBtn').onclick=async()=>{
   say('Your customer account is verified. Opening your booking portal…');
   await openPortal();return;
  }
- pendingCustomerOtp={identifier:normalized,isEmail};
+ pendingCustomerOtp={identifier:normalized,isEmail:true};
  $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
  $('#resendBtn').classList.remove('hidden');
  $('#otpCode').value='';$('#otpCode').focus();
