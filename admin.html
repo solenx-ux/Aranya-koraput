@@ -98,6 +98,16 @@ body{position:relative;min-height:100vh;background-color:#f2f0e7!important;backg
   <div class="panel" style="padding:14px"><h4 style="margin:0 0 8px">AC private rooms</h4><label for="acInventoryCount">Rooms available to sell (0–3)</label><input id="acInventoryCount" type="number" min="0" max="3" step="1" value="3"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="acInventoryEnabled" type="checkbox" checked> Accept AC room enquiries</label><button type="button" onclick="saveInventory('AC Private Room')">Save AC inventory</button><p id="acInventoryStatus" class="muted"></p></div>
   <div class="panel" style="padding:14px"><h4 style="margin:0 0 8px">Non-AC private rooms</h4><label for="nonAcInventoryCount">Rooms available to sell (0–3)</label><input id="nonAcInventoryCount" type="number" min="0" max="3" step="1" value="3"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="nonAcInventoryEnabled" type="checkbox" checked> Accept Non-AC room enquiries</label><button type="button" onclick="saveInventory('Non-AC Private Room')">Save Non-AC inventory</button><p id="nonAcInventoryStatus" class="muted"></p></div>
  </div><p id="inventoryMessage" class="muted" role="status"></p>
+ <div style="border-top:1px solid #e4dccb;margin-top:22px;padding-top:18px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+   <div><h4 style="font:600 20px Georgia,serif;color:#173b2b;margin:0">Room availability calendar</h4><p class="muted" style="margin:5px 0 0">Daily remaining AC and Non-AC rooms, after confirmed bookings.</p></div>
+   <div style="display:flex;gap:8px;align-items:center"><button type="button" id="availabilityPrev" aria-label="Previous month">‹</button><strong id="availabilityMonth" style="min-width:125px;text-align:center"></strong><button type="button" id="availabilityNext" aria-label="Next month">›</button><button type="button" id="availabilityRefresh">Refresh</button></div>
+  </div>
+  <div id="availabilityCalendar" style="margin-top:14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px" aria-live="polite"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:#657067"><span>🟢 Rooms available</span><span>🟠 Limited availability</span><span>🔴 Fully booked</span><span>⚪ Past / outside month</span></div>
+  <div id="availabilityDayDetail" class="receipt" style="margin-top:12px" aria-live="polite">Select a date to view its remaining room counts.</div>
+  <p id="availabilityCalendarMessage" class="muted" role="status" style="margin:10px 0 0"></p>
+ </div>
 </section><section id="agentManager" class="panel hidden" aria-hidden="true" style="display:none"><input id="agentEmail" type="email"><button id="activateAgentBtn" type="button"></button><p id="agentManagerMsg"></p></section><div class="toolbar"><select id="filter"><option value="all">All bookings</option><option value="enquiry">Enquiries</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select><button id="refreshBtn">Refresh</button></div><div id="bookings"></div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script>
 const $=s=>document.querySelector(s);let sb,role='owner';
@@ -216,9 +226,9 @@ $('#resetBtn').onclick=async()=>{
  say(error?friendlyAuthError(error):'Password reset email requested. Follow the link in your inbox to choose a new password.');
 };
 $('#activateAgentBtn').onclick=async()=>{const email=$('#agentEmail').value.trim();if(!email){$('#agentManagerMsg').textContent='Enter the agent account email.';return}$('#activateAgentBtn').disabled=true;$('#agentManagerMsg').textContent='Activating agent access…';const {data,error}=await sb.rpc('admin_assign_agent_role',{p_email:email});$('#activateAgentBtn').disabled=false;$('#agentManagerMsg').textContent=error?error.message:(data||'Agent access activated.');if(!error)$('#agentEmail').value=''};
-$('#logoutBtn').onclick=async()=>{await sb.auth.signOut();$('#dashboard').classList.add('hidden');$('#loginPanel').classList.remove('hidden')};$('#refreshBtn').onclick=loadBookings;$('#filter').onchange=loadBookings;
+$('#logoutBtn').onclick=async()=>{await sb.auth.signOut();$('#dashboard').classList.add('hidden');$('#loginPanel').classList.remove('hidden')};$('#refreshBtn').onclick=async()=>{await loadBookings();if(role==='owner')await loadAvailabilityCalendar()};$('#filter').onchange=loadBookings;
 async function openPortal(){const {data:{user}}=await sb.auth.getUser();if(!user)return;localStorage.setItem('aranya_last_activity',String(Date.now()));const {data:profile,error}=await sb.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(error||!profile){say('Your account has no portal role yet. Ask the owner to activate it.');await sb.auth.signOut();return}if(profile.role!==role){say('This account is not registered for '+role+' access.');await sb.auth.signOut();return}$('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#dashTitle').textContent=role==='owner'?'Owner dashboard':role==='agent'?'Agent booking desk':'Your bookings';
- const portalBrand=document.querySelector('.portal-header-brand span:not(.portal-emblem)');if(portalBrand)portalBrand.textContent=role==='customer'?'GUEST ACCOUNT · ARANYA KORAPUT':role==='agent'?'AGENT BOOKING DESK · ARANYA KORAPUT':'OWNER PORTAL · ARANYA KORAPUT';$('#dashSubtitle').textContent=role==='customer'?'View your own booking requests.':role==='agent'?'Review guest enquiries, confirmations, invoices and UPI payments.':'Review booking requests and update their status.';$('#agentManager').classList.toggle('hidden',role!=='owner');$('#ownerAnalytics').classList.toggle('hidden',role!=='owner');$('#ownerInventory').classList.toggle('hidden',role!=='owner');await loadBookings();if(role==='owner'){await loadOwnerAnalytics();await loadInventory()}}
+ const portalBrand=document.querySelector('.portal-header-brand span:not(.portal-emblem)');if(portalBrand)portalBrand.textContent=role==='customer'?'GUEST ACCOUNT · ARANYA KORAPUT':role==='agent'?'AGENT BOOKING DESK · ARANYA KORAPUT':'OWNER PORTAL · ARANYA KORAPUT';$('#dashSubtitle').textContent=role==='customer'?'View your own booking requests.':role==='agent'?'Review guest enquiries, confirmations, invoices and UPI payments.':'Review booking requests and update their status.';$('#agentManager').classList.toggle('hidden',role!=='owner');$('#ownerAnalytics').classList.toggle('hidden',role!=='owner');$('#ownerInventory').classList.toggle('hidden',role!=='owner');await loadBookings();if(role==='owner'){await loadOwnerAnalytics();await loadInventory();await loadAvailabilityCalendar()}}
 function estimateEnquiry(b){
  const nights=Math.max(1,Math.round((new Date(b.check_out+'T12:00:00')-new Date(b.check_in+'T12:00:00'))/86400000));
  const ac=Number(b.ac_room_count??(b.room_type==='AC Private Room'?b.room_count:0))||0;
@@ -272,6 +282,69 @@ async function loadOwnerAnalytics(){
  }catch(e){console.error(e);$('#analyticsMessage').textContent='Could not load analytics: '+(e.message||'Please refresh and try again.')}
 }
 $('#analyticsRange').addEventListener('change',loadOwnerAnalytics);
+let availabilityCalendarDate=new Date();
+let availabilityCalendarData={};
+function localIsoDate(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function renderAvailabilityCalendar(){
+ const grid=$('#availabilityCalendar'),monthLabel=$('#availabilityMonth');if(!grid||!monthLabel)return;
+ const year=availabilityCalendarDate.getFullYear(),month=availabilityCalendarDate.getMonth();
+ monthLabel.textContent=availabilityCalendarDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ grid.innerHTML='';
+ ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day=>{const h=document.createElement('div');h.textContent=day;h.style.cssText='text-align:center;font-size:11px;font-weight:800;color:#6e786e;padding:5px 0';grid.appendChild(h)});
+ const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate();
+ for(let n=0;n<offset;n++){const blank=document.createElement('div');blank.style.minHeight='74px';grid.appendChild(blank)}
+ for(let day=1;day<=days;day++){
+  const date=localIsoDate(new Date(year,month,day)),info=availabilityCalendarData[date],cell=document.createElement('button');
+  cell.type='button';cell.style.cssText='min-width:0;min-height:74px;padding:6px 3px;border:1px solid #ded7c8;border-radius:9px;background:#fffdf8;color:#173b2b;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:11px';
+  const num=document.createElement('strong');num.textContent=day;num.style.fontSize='13px';cell.appendChild(num);
+  if(info){
+   const total=info.ac+info.non,available=info.acAvailable+info.nonAvailable;
+   const dot=document.createElement('span');dot.textContent=info.blocked?'🔴':available===0?'🔴':available<=2?'🟠':'🟢';dot.style.fontSize='10px';cell.appendChild(dot);
+   const a=document.createElement('span');a.textContent='A '+info.acAvailable;cell.appendChild(a);
+   const n=document.createElement('span');n.textContent='N '+info.nonAvailable;cell.appendChild(n);
+   if(info.blocked)cell.style.background='#fce8e5';else if(available===0)cell.style.background='#fce8e5';else if(available<=2)cell.style.background='#fff3dc';
+   cell.title=date+' · AC '+info.acAvailable+'/'+info.acTotal+' · Non-AC '+info.nonAvailable+'/'+info.nonTotal;
+   cell.onclick=()=>{$('#availabilityDayDetail').textContent=date+' · AC: '+info.acAvailable+' of '+info.acTotal+' available · Non-AC: '+info.nonAvailable+' of '+info.nonTotal+' available'+(info.blocked?' · A package booking blocks private-room inventory for this date.':'');};
+  }else{cell.disabled=true;cell.style.opacity='.45'}
+  grid.appendChild(cell);
+ }
+}
+async function loadAvailabilityCalendar(){
+ if(role!=='owner'||!sb)return;
+ const message=$('#availabilityCalendarMessage');if(message)message.textContent='Loading daily availability…';
+ const year=availabilityCalendarDate.getFullYear(),month=availabilityCalendarDate.getMonth();
+ const start=localIsoDate(new Date(year,month,1)),end=localIsoDate(new Date(year,month+1,1));
+ try{
+  const [invResult,bookingResult]=await Promise.all([
+   sb.from('room_inventory').select('room_type,total_rooms,is_available'),
+   sb.from('bookings').select('check_in,check_out,room_type,room_count,ac_room_count,non_ac_room_count,booking_type,status').eq('status','confirmed').lt('check_in',end).gt('check_out',start)
+  ]);
+  if(invResult.error)throw invResult.error;if(bookingResult.error)throw bookingResult.error;
+  const inv=invResult.data||[],bookings=bookingResult.data||[];
+  const acInv=inv.find(x=>x.room_type==='AC Private Room'),nonInv=inv.find(x=>x.room_type==='Non-AC Private Room');
+  if(!acInv||!nonInv)throw new Error('Room inventory settings could not be found.');
+  availabilityCalendarData={};
+  const today=localIsoDate(new Date());
+  for(let day=1;day<=new Date(year,month+1,0).getDate();day++){
+   const date=localIsoDate(new Date(year,month,day)),next=localIsoDate(new Date(year,month,day+1));
+   let acBooked=0,nonBooked=0,blocked=false;
+   bookings.filter(b=>b.check_in<next&&b.check_out>date).forEach(b=>{
+    if(b.booking_type==='entire_floor'||b.booking_type==='all_rooms'){blocked=true;return}
+    if(b.booking_type==='individual_room'){
+     if(b.ac_room_count!==null||b.non_ac_room_count!==null){acBooked+=Number(b.ac_room_count||0);nonBooked+=Number(b.non_ac_room_count||0)}
+     else if(b.room_type==='AC Private Room')acBooked+=Number(b.room_count||0);
+     else if(b.room_type==='Non-AC Private Room')nonBooked+=Number(b.room_count||0);
+    }
+   });
+   const acTotal=Number(acInv.total_rooms||0),nonTotal=Number(nonInv.total_rooms||0);
+   availabilityCalendarData[date]={acTotal,nonTotal,acAvailable:blocked||!acInv.is_available?0:Math.max(0,acTotal-acBooked),nonAvailable:blocked||!nonInv.is_available?0:Math.max(0,nonTotal-nonBooked),blocked,past:date<today};
+  }
+  renderAvailabilityCalendar();if(message)message.textContent='Availability reflects confirmed bookings and current owner inventory. Enquiries do not block rooms until confirmed.';
+ }catch(error){if(message)message.textContent='Could not load calendar: '+(error.message||'Please refresh.');console.error(error)}
+}
+$('#availabilityPrev').addEventListener('click',()=>{availabilityCalendarDate=new Date(availabilityCalendarDate.getFullYear(),availabilityCalendarDate.getMonth()-1,1);loadAvailabilityCalendar()});
+$('#availabilityNext').addEventListener('click',()=>{availabilityCalendarDate=new Date(availabilityCalendarDate.getFullYear(),availabilityCalendarDate.getMonth()+1,1);loadAvailabilityCalendar()});
+$('#availabilityRefresh').addEventListener('click',loadAvailabilityCalendar);
 async function loadInventory(){
  if(role!=='owner')return;
  const {data,error}=await sb.from('room_inventory').select('*').order('room_type');
@@ -285,9 +358,9 @@ async function saveInventory(type){
  const {error}=await sb.rpc('admin_set_room_inventory',{p_room_type:type,p_total_rooms:count,p_is_available:enabled});
  if(error){alert(error.message);return}
  $('#'+prefix+'InventoryStatus').textContent='Saved: '+count+' room(s) · '+(enabled?'Accepting enquiries':'Temporarily closed');
- $('#inventoryMessage').textContent='Inventory updated. Guest availability will reflect confirmed bookings for their selected dates.';
+ $('#inventoryMessage').textContent='Inventory updated. Guest availability will reflect confirmed bookings for their selected dates.';await loadAvailabilityCalendar();
 }
-async function changeStatus(id,status){const {error}=await sb.rpc('admin_set_booking_status',{p_booking_id:id,p_status:status});if(error){alert(error.message);return}await loadBookings()}
+async function changeStatus(id,status){const {error}=await sb.rpc('admin_set_booking_status',{p_booking_id:id,p_status:status});if(error){alert(error.message);return}await loadBookings();if(role==='owner')await loadAvailabilityCalendar()}
 async function receipt(id){const b=window.__rows?.find(x=>x.id===id);if(!b){alert('Refresh and try again');return}let invoice=(window.__invoiceRows||[]).find(x=>x.booking_id===id);if(!invoice){const r=await sb.from('invoices').select('invoice_number,total_amount,amount_paid').eq('booking_id',id).maybeSingle();invoice=r.data||null}const due=invoice?Math.max(0,Number(invoice.total_amount)-Number(invoice.amount_paid)):null;const large=b.booking_type==='entire_floor'||Number(b.room_count)>2;const advance=invoice&&large?Math.ceil(Number(invoice.total_amount)*.4):0;const advanceDue=invoice&&large?Math.max(0,advance-Number(invoice.amount_paid)):due;const txt=`ARANYA KORAPUT | ${b.status==='confirmed'?'BOOKING CONFIRMATION':'BOOKING UPDATE'}\nGuest: ${b.guest_name}\nBooking reference: ${b.reference}\nRoom/package: ${b.room_type} (${Number(b.room_count||1)} room(s))\nStay: ${b.check_in} to ${b.check_out}\nStatus: ${b.status}\n${invoice?'Invoice: '+invoice.invoice_number+'\nTotal: Rs '+invoice.total_amount+'\nPaid: Rs '+invoice.amount_paid+'\n'+(large?'40% advance required: Rs '+advance+'\nAdvance payable now: Rs '+advanceDue+'\nRemaining balance: Rs '+Math.max(0,due-advanceDue):'Balance due: Rs '+due):'Our team will share the confirmed invoice amount shortly.'}\n\nDIRECT UPI PAYMENT\nPayee: Gopal Kishan Mohanty\nUPI ID: aranyapremium.koraput@axl\n${invoice?'Please pay Rs '+(large?advanceDue:due)+' using any UPI app. ':''}Please share your payment confirmation. Payment is marked received only after we verify the bank credit.\n\nThank you for choosing ARANYA KORAPUT.`;const url='https://wa.me/91'+b.phone.replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(txt);$('#receipt-'+id).innerHTML=`<div class="receipt"><b>Booking confirmation and UPI details are ready.</b><br>${invoice?'Balance due: ₹'+due.toLocaleString('en-IN'):'Create the invoice first to include the exact payment amount.'}<br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br><a target="_blank" rel="noopener" href="${url}">Open WhatsApp confirmation + UPI message ↗</a></div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 loadBookings=async function(){if(!sb)return;let q=sb.from('bookings').select('*').order('created_at',{ascending:false}).limit(200);if(role==='customer'){const {data:{user}}=await sb.auth.getUser();q=q.eq('user_id',user.id)}const {data,error}=await q;if(error){$('#bookings').textContent=error.message;return}window.__rows=data||[];$('#newCount').textContent=__rows.filter(x=>x.status==='enquiry').length;$('#confirmedCount').textContent=__rows.filter(x=>x.status==='confirmed').length;$('#cancelledCount').textContent=__rows.filter(x=>x.status==='cancelled').length;const f=$('#filter').value,rows=f==='all'?__rows:__rows.filter(x=>x.status===f);$('#bookings').innerHTML=rows.length?rows.map(b=>{const e=estimateEnquiry(b);const ac=Number(b.ac_room_count??(b.room_type==='AC Private Room'?b.room_count:0))||0;const non=Number(b.non_ac_room_count??(b.room_type==='Non-AC Private Room'?b.room_count:0))||0;const breakfast=Number(b.breakfast_count||0);const roomDetails=b.booking_type==='entire_floor'?(b.room_type==='All 6 Private Rooms Package'?'3 AC rooms + 3 Non-AC rooms':'2 AC rooms + 2 Non-AC rooms + dormitory for 10'):ac+' AC room(s) + '+non+' Non-AC room(s)';const mealText=b.food_choice&&b.food_choice!=='No meal selected'?esc(b.food_choice)+' · '+Number(b.meal_count||0)+' plate(s)':'No meal selected';return `<article class="panel booking"><div class="booking-top"><div><b>${esc(b.guest_name)}</b><div class="muted">${esc(b.reference)} · ${esc(b.phone)}</div></div><span class="pill">${esc(b.status)}</span></div><div class="muted" style="line-height:1.85;margin-top:12px"><b>Stay details</b><br>${esc(b.room_type)} · ${Number(b.room_count||1)} room(s)<br>${esc(b.check_in)} → ${esc(b.check_out)} · ${e.nights} night(s)<br><b>Room selection</b><br>${esc(roomDetails)} · Total ${Number(b.room_count||1)} room(s)<br><b>Guest details</b><br>${esc(b.guest_type||'Group booking')} · Total guests: ${b.guest_count??'Confirm with guest'}<br>Additional persons: ${Number(b.extra_person_count||0)} · Charge: ₹${Number(b.extra_person_charge||0).toLocaleString('en-IN')}<br><b>Food & services selected</b><br>Meal: ${mealText}<br>Breakfast: ${breakfast>0?'Yes · '+breakfast+' plate(s) · Puri, Upma & Ghughuni':'Not requested'}<br><b>Special requests</b><br>${esc(b.notes||'None')}</div><div class="receipt" style="margin-top:12px"><b>Indicative enquiry estimate (not an invoice)</b><br>Room/package rent: ₹${e.room.toLocaleString('en-IN')}<br>Additional-person charge: ₹${e.extra.toLocaleString('en-IN')}<br>Meal charge: ₹${e.meal.toLocaleString('en-IN')} (${e.mealCount} × ₹${e.mealRate})<br>Breakfast charge: ₹${e.breakfastTotal.toLocaleString('en-IN')} (${e.breakfast} × ₹50)<hr style="border:0;border-top:1px solid #d8cfba;margin:8px 0"><b>Estimated total: ₹${e.total.toLocaleString('en-IN')}</b><br><small>Estimate only. Confirm the final services and amount with the guest before creating an invoice.</small></div>${role!=='customer'?`<div class="actions"><button class="success" onclick="changeStatus('${b.id}','confirmed')">Confirm</button><button class="danger" onclick="changeStatus('${b.id}','cancelled')">Cancel</button><button onclick="receipt('${b.id}')">Prepare WhatsApp + UPI</button></div><div id="receipt-${b.id}"></div>`:''}</article>`}).join(''):'<p class="muted">No bookings in this view.</p>';if(window.renderAranyaInvoices)await window.renderAranyaInvoices()};
