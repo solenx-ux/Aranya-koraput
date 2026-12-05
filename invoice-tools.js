@@ -226,7 +226,7 @@
         box.style.marginTop='14px';
         if(!invoice){
           var waiting=booking.status==='confirmed';
-          box.innerHTML='<b>'+(waiting?'Booking confirmed · Invoice pending':'Booking enquiry received')+'</b><br>'+(waiting?'The owner needs to issue your invoice before payment and PDF download become available.':'Your enquiry is awaiting owner confirmation. Payment is not due until the booking is confirmed and an invoice is issued.');
+          box.innerHTML='<b>'+(waiting?'Booking confirmed · Invoice pending':'Booking enquiry received')+'</b><div style="display:grid;gap:7px;margin:12px 0;font-size:12px"><div>✓ Enquiry received</div><div>'+(waiting?'✓':'○')+' Owner confirmation</div><div>○ Invoice and payment details</div><div>○ Payment verification</div><div>○ Booking completed</div></div><div style="border-top:1px solid #ded7c8;padding-top:10px">'+(waiting?'The owner needs to issue your invoice before payment and PDF download become available.':'Your enquiry is awaiting owner confirmation. Payment is not due until the booking is confirmed and an invoice is issued.')+'</div>';
           var request=document.createElement('a');
           var requestText='Hello ARANYA KORAPUT, please '+(waiting?'prepare the invoice and payment details':'update me on my booking enquiry')+' for booking '+booking.reference+'. Guest: '+booking.guest_name+'. Stay: '+booking.check_in+' to '+booking.check_out+'.';
           request.href='https://wa.me/918320727954?text='+encodeURIComponent(requestText);
