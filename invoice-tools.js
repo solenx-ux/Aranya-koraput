@@ -129,7 +129,7 @@
       'Sign in using your registered customer account.',
       '🙏 Thank you for choosing *ARANYA KORAPUT* 🌳',
       '_Where Nature Feels Like Home_'
-    .filter(Boolean));
+    ].filter(Boolean));
     var msg=lines.join('\n');
     var phone=String(b.phone||'').replace(/\D/g,'').slice(-10);
     if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
