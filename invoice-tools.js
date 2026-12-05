@@ -247,6 +247,7 @@
       var booking=visible[i];if(!booking)return;
       var invoice=invoiceFor(booking.id);
       if(!invoice)return;
+      var createAction=card.querySelector('[data-create-invoice]');if(createAction)createAction.remove();
       if(card.querySelector('.aranya-invoice-panel'))return;
       var box=document.createElement('div');box.className='receipt aranya-invoice-panel';box.style.marginTop='12px';
       var due=Math.max(0,Number(invoice.total_amount)-Number(invoice.amount_paid));
