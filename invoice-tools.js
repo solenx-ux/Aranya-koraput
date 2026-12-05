@@ -4,10 +4,19 @@
   function invoiceFor(id){return (window.__invoiceRows||[]).find(function(x){return x.booking_id===id})}
   function estimate(b){
     var nights=Math.max(1,Math.round((new Date(b.check_out+'T12:00:00')-new Date(b.check_in+'T12:00:00'))/86400000));
-    var room=(b.booking_type==='entire_floor'||b.room_type==='Entire 1st Floor Package')?10500:nights*(b.room_type==='AC Private Room'?2000:1500)*Math.max(1,Number(b.room_count||1));
-    var items=[{description:(room===10500?'Entire 1st Floor Package':b.room_type+' × '+Math.max(1,Number(b.room_count||1))+' room(s) × '+nights+' night(s)'),quantity:1,unit_price:room,amount:room}];
+    var isFloor=b.room_type==='Entire 1st Floor Package';
+    var isAllSix=b.room_type==='All 6 Private Rooms Package';
+    var ac=Number(b.ac_room_count||0),non=Number(b.non_ac_room_count||0);
+    if(!ac&&!non){if(b.room_type==='AC Private Room')ac=Math.max(1,Number(b.room_count||1));else if(b.room_type==='Non-AC Private Room')non=Math.max(1,Number(b.room_count||1))}
+    var room=isFloor?10500:isAllSix?15500:nights*(ac*2000+non*1500);
+    var desc=isFloor?'Entire 1st Floor Package (room-only)':isAllSix?'All 6 Private Rooms Package (room-only)':(ac+' AC + '+non+' Non-AC room(s) × '+nights+' night(s)');
+    var items=[{description:desc,quantity:1,unit_price:room,amount:room}];
     if(Number(b.extra_person_charge)>0)items.push({description:'Additional-person charge',quantity:1,unit_price:Number(b.extra_person_charge),amount:Number(b.extra_person_charge)});
-    if(b.food_choice&&b.food_choice!=='No meal selected'&&Number(b.meal_count)>0){var unit=/Non-veg/i.test(b.food_choice)?120:100;items.push({description:b.food_choice+' × '+b.meal_count,quantity:Number(b.meal_count),unit_price:unit,amount:unit*Number(b.meal_count)})}
+    if(b.food_choice&&b.food_choice!=='No meal selected'&&Number(b.meal_count)>0){
+      var unit=/Non-veg/i.test(b.food_choice)?150:120;
+      items.push({description:b.food_choice+' × '+b.meal_count+' plate(s)',quantity:Number(b.meal_count),unit_price:unit,amount:unit*Number(b.meal_count)});
+    }
+    if(Number(b.breakfast_count)>0)items.push({description:'Breakfast (Puri, Upma and Ghughuni) × '+b.breakfast_count+' plate(s)',quantity:Number(b.breakfast_count),unit_price:50,amount:50*Number(b.breakfast_count)});
     return items;
   }
   async function ensurePdf(){if(window.jspdf&&window.jspdf.jsPDF)return;await new Promise(function(resolve,reject){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
@@ -79,7 +88,7 @@
     fill(green);doc.rect(0,280,W,17,'F');fill(gold);doc.rect(14,280,28,1.2,'F');
     tx('THANK YOU FOR CHOOSING ARANYA KORAPUT',14,286,8,white,true);
     tx('Shree Gopal Building, near Bimal Bazar, Duruguda, Koraput, Odisha 764021',14,291,5.8,paleGold,false);
-    tx('Call: +91 83207 27954  |  +91 97778 32762',14,295,5.8,paleGold,false);
+    tx('Call: +91 83207 27954  |  +91 99377 23952',14,295,5.8,paleGold,false);
     tx(inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,298,5.2,white,false,'right');
     doc.save(inv.invoice_number+'.pdf');
   };
