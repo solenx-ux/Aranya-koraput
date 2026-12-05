@@ -112,41 +112,24 @@
     });
     var lines=[
       '🌿 *ARANYA KORAPUT*',
-      '🏡 *Booking Invoice*',
-      '━━━━━━━━━━━━━━━━━━',
-      '👤 *Guest:* '+b.guest_name,
-      '🧾 *Invoice:* '+inv.invoice_number,
-      '🔖 *Booking Ref:* '+b.reference,
+      'Your booking invoice is ready.',
       '',
-      '📅 *STAY DETAILS*',
-      'Check-in: '+b.check_in,
-      'Check-out: '+b.check_out,
-      '🛏️ *Rooms:* '+roomLabel+' ('+Math.max(1,Number(b.room_count||1))+' total)',
+      '👤 Guest: *'+b.guest_name+'*',
+      '🧾 Invoice: '+inv.invoice_number,
+      '🔖 Booking ref: '+b.reference,
+      '📅 '+b.check_in+' to '+b.check_out,
       '',
-      '🍽️ *MEALS & PREFERENCES*',
-      'Meal: '+mealLabel,
-      '☕ Breakfast: '+(breakfast>0?breakfast+' plate(s)':'Not selected'),
+      '💰 Total: *'+money(total)+'*',
+      'Paid: '+money(paid),
+      'Balance: *'+money(due)+'*',
       '',
-      '💰 *INVOICE SUMMARY*'
-    ].concat(itemLines.length?itemLines:['• Service details are listed in the attached invoice PDF.']).concat([
-      '━━━━━━━━━━━━━━━━━━',
-      'Invoice total: *'+money(total)+'*',
-      'Amount paid: '+money(paid),
-      'Balance due: *'+money(due)+'*',
+      '📲 View and download your invoice PDF or pay securely from your customer dashboard:',
+      'https://www.aranyakoraput.in/admin.html',
       '',
-      '💳 *PAYMENT DETAILS*',
-      'Payee: Gopal Kishan Mohanty',
-      'UPI ID: aranyapremium.koraput@axl',
-      large?'Advance required (40%): '+money(advance):'Amount payable: '+money(due),
-      '👉 *Please pay now: '+money(collect)+'*',
-      large?'Balance after this advance: '+money(Math.max(0,due-collect)):'',
-      '',
-      '📲 Please share the payment screenshot or UTR after payment.',
-      'Payment will be marked received only after we verify the bank credit.',
-      '',
-      '🙏 Thank you for choosing *ARANYA KORAPUT*.',
-      'Where Nature Feels Like Home 🌳'
-    ].filter(Boolean));
+      'Sign in using your registered customer account.',
+      '🙏 Thank you for choosing *ARANYA KORAPUT* 🌳',
+      '_Where Nature Feels Like Home_'
+    .filter(Boolean));
     var msg=lines.join('\n');
     var phone=String(b.phone||'').replace(/\D/g,'').slice(-10);
     if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
