@@ -238,7 +238,7 @@ function estimateEnquiry(b){
  else if(b.room_type==='All 6 Private Rooms Package'){room=15500;roomLabel='All 6 Private Rooms package (flat room-only rate)'}
  else {room=nights*(ac*2000+non*1500);roomLabel=ac+' AC × ₹2,000 + '+non+' Non-AC × ₹1,500 × '+nights+' night(s)'}
  const extra=Number(b.extra_person_charge||0),mealCount=Number(b.meal_count||0),breakfast=Number(b.breakfast_count||0);
- const mealRate=/Non-veg/i.test(b.food_choice||'')?150:120;
+ const mealRate=/Non-veg/i.test(b.food_choice||'')?160:120;
  const meal=(b.food_choice&&b.food_choice!=='No meal selected'&&mealCount>0)?mealCount*mealRate:0;
  const breakfastTotal=breakfast*50,total=room+extra+meal+breakfastTotal;
  return {nights,room,roomLabel,extra,meal,mealCount,mealRate,breakfast,breakfastTotal,total};
