@@ -248,7 +248,8 @@
           var params=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:amount.toFixed(2),cu:'INR',tn:'ARANYA '+invoice.invoice_number});
           var query=params.toString(),generic='upi://pay?'+query;
           var pay=document.createElement('div');pay.style.marginTop='14px';
-          pay.innerHTML='<b>UPI payment</b><br>Amount to pay: <b>'+money(amount)+'</b><br><span style="font-size:11px">Payee: Gopal Kishan Mohanty · UPI ID: aranyapremium.koraput@axl</span>';
+          var paymentLabel=large?(Number(invoice.amount_paid)<advance?'40% advance of total payment':'Remaining balance'):'Full outstanding payment';
+          pay.innerHTML='<b>UPI payment</b><br><span style="font-size:12px;font-weight:700;color:#1d4936">'+paymentLabel+'</span><br>Amount to pay: <b>'+money(amount)+'</b><br><span style="font-size:11px">Payee: Gopal Kishan Mohanty · UPI ID: aranyapremium.koraput@axl</span>';
           var payActions=document.createElement('div');payActions.className='actions';
           function payLink(label,href){var link=document.createElement('a');link.href=href;link.textContent=label;link.style.cssText='display:inline-block;margin:6px 7px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';payActions.appendChild(link)}
           payLink('Choose UPI app',generic);payLink('Google Pay','tez://upi/pay?'+query);payLink('PhonePe','phonepe://pay?'+query);payLink('Paytm','paytmmp://pay?'+query);
