@@ -93,16 +93,64 @@
     doc.save(inv.invoice_number+'.pdf');
   };
   window.whatsappAranyaInvoice=function(id){
-    var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});
-    if(!inv||!b)return;
-    var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
+    var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});
+    var b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});
+    if(!inv||!b){alert('Refresh the owner dashboard and try again.');return}
+    var total=Number(inv.total_amount||0),paid=Number(inv.amount_paid||0),due=Math.max(0,total-paid);
     var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
-    var advance=large?Math.ceil(Number(inv.total_amount)*.4):Number(inv.total_amount);
-    var collect=large&&Number(inv.amount_paid)<advance?Math.max(0,Math.min(due,advance-Number(inv.amount_paid))):due;
-    var roomLabel=b.room_type==='Mixed Private Rooms'?Number(b.ac_room_count||0)+' AC + '+Number(b.non_ac_room_count||0)+' Non-AC rooms':b.room_type;
-    var paymentLine=large?(Number(inv.amount_paid)<advance?'40% advance required: Rs '+advance+'\\nAdvance still payable: Rs '+collect+'\\nRemaining balance after advance: Rs '+Math.max(0,due-collect):'40% advance received. Remaining balance: Rs '+due):'Amount payable: Rs '+due;
-    var msg='ARANYA KORAPUT | Booking Invoice '+inv.invoice_number+'\\nGuest: '+b.guest_name+'\\nBooking reference: '+b.reference+'\\nStay: '+b.check_in+' to '+b.check_out+'\\nRoom/package: '+roomLabel+' ('+Math.max(1,Number(b.room_count||1))+' room(s))\\nInvoice total: Rs '+inv.total_amount+'\\nAmount paid: Rs '+inv.amount_paid+'\\nBalance due: Rs '+due+'\\n'+paymentLine+'\\n\\nDIRECT UPI PAYMENT\\nPayee: Gopal Kishan Mohanty\\nUPI ID: aranyapremium.koraput@axl\\nPlease share the payment confirmation. Your booking payment will be marked received only after we verify the bank credit.\\n\\nThank you for choosing ARANYA KORAPUT.';
-    window.open('https://wa.me/91'+String(b.phone).replace(/\\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener');
+    var advance=large?Math.ceil(total*.4):total;
+    var collect=large&&paid<advance?Math.max(0,Math.min(due,advance-paid)):due;
+    var roomLabel=b.room_type==='Mixed Private Rooms'
+      ?Number(b.ac_room_count||0)+' AC + '+Number(b.non_ac_room_count||0)+' Non-AC room(s)'
+      :b.room_type;
+    var mealLabel=b.food_choice&&b.food_choice!=='No meal selected'
+      ?b.food_choice+' · '+Number(b.meal_count||0)+' plate(s)'
+      :'Not selected';
+    var breakfast=Number(b.breakfast_count||0);
+    var itemLines=(Array.isArray(inv.items)?inv.items:[]).map(function(item){
+      return '• '+String(item.description||'Service')+': '+money(item.amount);
+    });
+    var lines=[
+      '🌿 *ARANYA KORAPUT*',
+      '🏡 *Booking Invoice*',
+      '━━━━━━━━━━━━━━━━━━',
+      '👤 *Guest:* '+b.guest_name,
+      '🧾 *Invoice:* '+inv.invoice_number,
+      '🔖 *Booking Ref:* '+b.reference,
+      '',
+      '📅 *STAY DETAILS*',
+      'Check-in: '+b.check_in,
+      'Check-out: '+b.check_out,
+      '🛏️ *Rooms:* '+roomLabel+' ('+Math.max(1,Number(b.room_count||1))+' total)',
+      '',
+      '🍽️ *MEALS & PREFERENCES*',
+      'Meal: '+mealLabel,
+      '☕ Breakfast: '+(breakfast>0?breakfast+' plate(s)':'Not selected'),
+      '',
+      '💰 *INVOICE SUMMARY*'
+    ].concat(itemLines.length?itemLines:['• Service details are listed in the attached invoice PDF.']).concat([
+      '━━━━━━━━━━━━━━━━━━',
+      'Invoice total: *'+money(total)+'*',
+      'Amount paid: '+money(paid),
+      'Balance due: *'+money(due)+'*',
+      '',
+      '💳 *PAYMENT DETAILS*',
+      'Payee: Gopal Kishan Mohanty',
+      'UPI ID: aranyapremium.koraput@axl',
+      large?'Advance required (40%): '+money(advance):'Amount payable: '+money(due),
+      '👉 *Please pay now: '+money(collect)+'*',
+      large?'Balance after this advance: '+money(Math.max(0,due-collect)):'',
+      '',
+      '📲 Please share the payment screenshot or UTR after payment.',
+      'Payment will be marked received only after we verify the bank credit.',
+      '',
+      '🙏 Thank you for choosing *ARANYA KORAPUT*.',
+      'Where Nature Feels Like Home 🌳'
+    ].filter(Boolean));
+    var msg=lines.join('\n');
+    var phone=String(b.phone||'').replace(/\D/g,'').slice(-10);
+    if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
+    window.open('https://wa.me/91'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
   };
   window.recordAranyaPayment=async function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;var balance=inv.total_amount-inv.amount_paid;var amount=Number(prompt('Amount received (outstanding '+money(balance)+'):',String(balance)));if(!Number.isInteger(amount)||amount<=0)return;var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;var ref=prompt('UTR / transaction reference (optional):','')||null;var r=await sb.rpc('admin_record_invoice_payment',{p_invoice_id:id,p_amount:amount,p_payment_method:method,p_payment_reference:ref});if(r.error){alert(r.error.message);return}await loadBookings()};
   var originalLoad=window.loadBookings;
