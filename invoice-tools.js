@@ -98,9 +98,9 @@
     var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
     var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
     var advance=large?Math.ceil(Number(inv.total_amount)*.4):Number(inv.total_amount);
-    var collect=Math.max(0,Math.min(due,advance-Number(inv.amount_paid)));
+    var collect=large&&Number(inv.amount_paid)<advance?Math.max(0,Math.min(due,advance-Number(inv.amount_paid))):due;
     var roomLabel=b.room_type==='Mixed Private Rooms'?Number(b.ac_room_count||0)+' AC + '+Number(b.non_ac_room_count||0)+' Non-AC rooms':b.room_type;
-    var paymentLine=large?'40% advance required: Rs '+advance+'\\nAdvance still payable: Rs '+collect+'\\nRemaining balance after advance: Rs '+Math.max(0,due-collect):'Amount payable: Rs '+due;
+    var paymentLine=large?(Number(inv.amount_paid)<advance?'40% advance required: Rs '+advance+'\\nAdvance still payable: Rs '+collect+'\\nRemaining balance after advance: Rs '+Math.max(0,due-collect):'40% advance received. Remaining balance: Rs '+due):'Amount payable: Rs '+due;
     var msg='ARANYA KORAPUT | Booking Invoice '+inv.invoice_number+'\\nGuest: '+b.guest_name+'\\nBooking reference: '+b.reference+'\\nStay: '+b.check_in+' to '+b.check_out+'\\nRoom/package: '+roomLabel+' ('+Math.max(1,Number(b.room_count||1))+' room(s))\\nInvoice total: Rs '+inv.total_amount+'\\nAmount paid: Rs '+inv.amount_paid+'\\nBalance due: Rs '+due+'\\n'+paymentLine+'\\n\\nDIRECT UPI PAYMENT\\nPayee: Gopal Kishan Mohanty\\nUPI ID: aranyapremium.koraput@axl\\nPlease share the payment confirmation. Your booking payment will be marked received only after we verify the bank credit.\\n\\nThank you for choosing ARANYA KORAPUT.';
     window.open('https://wa.me/91'+String(b.phone).replace(/\\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener');
   };
