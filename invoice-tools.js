@@ -287,7 +287,12 @@
         var pay=document.createElement('a');pay.href=upiUri(invoice,booking);pay.textContent='Pay '+money(collectNow)+' using UPI';pay.style.cssText='display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';
         var qr=document.createElement('button');qr.type='button';qr.textContent='Show QR code';qr.style.marginTop='10px';var holder=document.createElement('div');holder.style.marginTop='10px';
         qr.onclick=async function(){if(holder.childNodes.length){holder.innerHTML='';qr.textContent='Show QR code';return}try{await loadQr();new QRCode(holder,{text:upiUri(invoice,booking),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});qr.textContent='Hide QR code'}catch(e){holder.textContent='QR could not load. Use the UPI ID above.'}};
-        upi.appendChild(pay);upi.appendChild(qr);upi.appendChild(holder);
+        upi.appendChild(pay);
+        var appLinks=document.createElement('div');appLinks.className='actions';
+        function appLink(label,href){var a=document.createElement('a');a.href=href;a.textContent=label;a.style.cssText='display:inline-block;margin:6px 7px 0 0;padding:9px 13px;border-radius:22px;background:#10251b;color:white;text-decoration:none;font-size:11px;font-weight:700';appLinks.appendChild(a)}
+        var ownerQuery=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:collectNow.toFixed(2),cu:'INR',tn:'ARANYA '+invoice.invoice_number}).toString();
+        appLink('Choose UPI app','upi://pay?'+ownerQuery);appLink('Google Pay','tez://upi/pay?'+ownerQuery);appLink('PhonePe','phonepe://pay?'+ownerQuery);appLink('Paytm','paytmmp://pay?'+ownerQuery);
+        upi.appendChild(appLinks);upi.appendChild(qr);upi.appendChild(holder);
         var note=document.createElement('small');note.textContent='Verify the bank credit before recording payment. Opening or scanning the UPI link does not confirm payment.';note.style.display='block';note.style.marginTop='8px';upi.appendChild(note);box.appendChild(upi);
       }
       box.appendChild(controls);card.appendChild(box);
