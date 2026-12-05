@@ -13,7 +13,7 @@
     var items=[{description:desc,quantity:1,unit_price:room,amount:room}];
     if(Number(b.extra_person_charge)>0)items.push({description:'Additional-person charge',quantity:1,unit_price:Number(b.extra_person_charge),amount:Number(b.extra_person_charge)});
     if(b.food_choice&&b.food_choice!=='No meal selected'&&Number(b.meal_count)>0){
-      var unit=/Non-veg/i.test(b.food_choice)?150:120;
+      var unit=/Non-veg/i.test(b.food_choice)?160:120;
       items.push({description:b.food_choice+' × '+b.meal_count+' plate(s)',quantity:Number(b.meal_count),unit_price:unit,amount:unit*Number(b.meal_count)});
     }
     if(Number(b.breakfast_count)>0)items.push({description:'Breakfast (Puri, Upma and Ghughuni) × '+b.breakfast_count+' plate(s)',quantity:Number(b.breakfast_count),unit_price:50,amount:50*Number(b.breakfast_count)});
