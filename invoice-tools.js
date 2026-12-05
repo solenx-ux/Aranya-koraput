@@ -92,11 +92,33 @@
     tx(inv.invoice_number+'  ·  Issued '+new Date(inv.created_at).toLocaleDateString('en-IN'),196,298,5.2,white,false,'right');
     doc.save(inv.invoice_number+'.pdf');
   };
-  window.whatsappAranyaInvoice=function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});if(!inv||!b)return;var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));var msg='ARANYA KORAPUT | Booking Invoice '+inv.invoice_number+'\nGuest: '+b.guest_name+'\nBooking reference: '+b.reference+'\nStay: '+b.check_in+' to '+b.check_out+'\nRoom/package: '+b.room_type+' ('+Math.max(1,Number(b.room_count||1))+' room(s))\nInvoice total: Rs '+inv.total_amount+'\nAmount paid: Rs '+inv.amount_paid+'\nBalance due: Rs '+due+'\n\nDIRECT UPI PAYMENT\nPayee: Gopal Kishan Mohanty\nUPI ID: aranyapremium.koraput@axl\nPlease pay the balance due using any UPI app and share the payment confirmation. Your booking payment will be marked received only after we verify the bank credit.\n\nThank you for choosing ARANYA KORAPUT.';window.open('https://wa.me/91'+String(b.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener')};
+  window.whatsappAranyaInvoice=function(id){
+    var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id}),b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});
+    if(!inv||!b)return;
+    var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
+    var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
+    var advance=large?Math.ceil(Number(inv.total_amount)*.4):Number(inv.total_amount);
+    var collect=Math.max(0,Math.min(due,advance-Number(inv.amount_paid)));
+    var roomLabel=b.room_type==='Mixed Private Rooms'?Number(b.ac_room_count||0)+' AC + '+Number(b.non_ac_room_count||0)+' Non-AC rooms':b.room_type;
+    var paymentLine=large?'40% advance required: Rs '+advance+'\\nAdvance still payable: Rs '+collect+'\\nRemaining balance after advance: Rs '+Math.max(0,due-collect):'Amount payable: Rs '+due;
+    var msg='ARANYA KORAPUT | Booking Invoice '+inv.invoice_number+'\\nGuest: '+b.guest_name+'\\nBooking reference: '+b.reference+'\\nStay: '+b.check_in+' to '+b.check_out+'\\nRoom/package: '+roomLabel+' ('+Math.max(1,Number(b.room_count||1))+' room(s))\\nInvoice total: Rs '+inv.total_amount+'\\nAmount paid: Rs '+inv.amount_paid+'\\nBalance due: Rs '+due+'\\n'+paymentLine+'\\n\\nDIRECT UPI PAYMENT\\nPayee: Gopal Kishan Mohanty\\nUPI ID: aranyapremium.koraput@axl\\nPlease share the payment confirmation. Your booking payment will be marked received only after we verify the bank credit.\\n\\nThank you for choosing ARANYA KORAPUT.';
+    window.open('https://wa.me/91'+String(b.phone).replace(/\\D/g,'').slice(-10)+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  };
   window.recordAranyaPayment=async function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;var balance=inv.total_amount-inv.amount_paid;var amount=Number(prompt('Amount received (outstanding '+money(balance)+'):',String(balance)));if(!Number.isInteger(amount)||amount<=0)return;var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;var ref=prompt('UTR / transaction reference (optional):','')||null;var r=await sb.rpc('admin_record_invoice_payment',{p_invoice_id:id,p_amount:amount,p_payment_method:method,p_payment_reference:ref});if(r.error){alert(r.error.message);return}await loadBookings()};
   var originalLoad=window.loadBookings;
   async function loadQr(){if(window.QRCode)return;await new Promise(function(resolve,reject){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
-  function upiUri(inv){var p=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:Number(inv.total_amount-inv.amount_paid).toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number});return 'upi://pay?'+p.toString()}
+  function paymentToCollect(inv,b){
+    var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
+    var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
+    if(!large)return due;
+    var advance=Math.ceil(Number(inv.total_amount)*.4);
+    return Number(inv.amount_paid)<advance?Math.min(due,advance-Number(inv.amount_paid)):due;
+  }
+  function upiUri(inv,b){
+    var amount=paymentToCollect(inv,b);
+    var p=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:amount.toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number});
+    return 'upi://pay?'+p.toString();
+  }
   async function renderInvoiceControls(){
     if(typeof sb==='undefined'||role==='customer')return;
     var rows=window.__rows||[],filter=document.querySelector('#filter')?.value||'all';
@@ -123,11 +145,11 @@
       if(inv.payment_status!=='paid')addButton('Record payment',function(){window.recordAranyaPayment(inv.id)});
       if(due>0){
         var upi=document.createElement('div');upi.style.marginTop='10px';
-        upi.innerHTML='<b>Direct UPI payment</b><br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br>Outstanding: '+money(due);
-        var pay=document.createElement('a');pay.href=upiUri(inv);pay.textContent='Pay using UPI app';pay.style.cssText='display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';
+        var collectNow=paymentToCollect(inv,b);var largeBooking=b.booking_type==='entire_floor'||Number(b.room_count)>2;var advanceRequired=largeBooking?Math.ceil(Number(inv.total_amount)*.4):0;upi.innerHTML='<b>Direct UPI payment</b><br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br>'+(largeBooking?'40% advance required: '+money(advanceRequired)+'<br>Pay now: '+money(collectNow)+'<br>Balance after advance: '+money(Math.max(0,due-collectNow)):'Amount payable: '+money(collectNow));
+        var pay=document.createElement('a');pay.href=upiUri(inv,b);pay.textContent='Pay '+money(collectNow)+' using UPI';pay.style.cssText='display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';
         var qr=document.createElement('button');qr.type='button';qr.textContent='Show QR code';qr.style.marginTop='10px';
         var holder=document.createElement('div');holder.style.marginTop='10px';
-        qr.onclick=async function(){if(holder.childNodes.length){holder.innerHTML='';qr.textContent='Show QR code';return}try{await loadQr();new QRCode(holder,{text:upiUri(inv),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});qr.textContent='Hide QR code'}catch(e){holder.textContent='QR could not load. Use the UPI ID above.'}};
+        qr.onclick=async function(){if(holder.childNodes.length){holder.innerHTML='';qr.textContent='Show QR code';return}try{await loadQr();new QRCode(holder,{text:upiUri(inv,b),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});qr.textContent='Hide QR code'}catch(e){holder.textContent='QR could not load. Use the UPI ID above.'}};
         upi.appendChild(pay);upi.appendChild(qr);upi.appendChild(holder);
         var note=document.createElement('small');note.textContent='Verify the bank credit before recording payment. Opening or scanning the UPI link does not confirm payment.';note.style.display='block';note.style.marginTop='8px';upi.appendChild(note);box.appendChild(upi);
       }
