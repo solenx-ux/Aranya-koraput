@@ -168,11 +168,50 @@
     return 'upi://pay?'+p.toString();
   }
   async function renderInvoiceControls(){
-    if(typeof sb==='undefined'||role==='customer')return;
+    if(typeof sb==='undefined')return;
     var rows=window.__rows||[],filter=document.querySelector('#filter')?.value||'all';
     var visible=filter==='all'?rows:rows.filter(function(x){return x.status===filter});
     var ids=rows.map(function(x){return x.id});window.__invoiceRows=[];
     if(ids.length){var result=await sb.from('invoices').select('*').in('booking_id',ids);if(result.error){console.error('Invoice lookup failed:',result.error);return}window.__invoiceRows=result.data||[]}
+    var cards=document.querySelectorAll('#bookings article.booking');
+    if(role==='customer'){
+      cards.forEach(function(card,i){
+        var booking=visible[i];if(!booking)return;
+        var invoice=invoiceFor(booking.id);
+        if(!invoice||card.querySelector('.aranya-invoice-panel'))return;
+        var due=Math.max(0,Number(invoice.total_amount||0)-Number(invoice.amount_paid||0));
+        var box=document.createElement('div');box.className='receipt aranya-invoice-panel';box.style.marginTop='14px';
+        box.innerHTML='<b>Invoice '+escHtml(invoice.invoice_number)+'</b><br>Total: '+money(invoice.total_amount)+' · Paid: '+money(invoice.amount_paid)+' · Balance: '+money(due)+'<br>Payment status: <b>'+escHtml(invoice.payment_status)+'</b>';
+        var actions=document.createElement('div');actions.className='actions';
+        var download=document.createElement('button');download.type='button';download.textContent='Download invoice PDF';download.onclick=function(){window.downloadAranyaInvoice(invoice.id)};actions.appendChild(download);
+        box.appendChild(actions);
+        if(due>0){
+          var large=booking.booking_type==='entire_floor'||Number(booking.room_count)>2;
+          var advance=large?Math.ceil(Number(invoice.total_amount)*.4):Number(invoice.total_amount);
+          var amount=large&&Number(invoice.amount_paid)<advance?Math.min(due,advance-Number(invoice.amount_paid)):due;
+          var params=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:amount.toFixed(2),cu:'INR',tn:'ARANYA '+invoice.invoice_number});
+          var query=params.toString(),generic='upi://pay?'+query;
+          var pay=document.createElement('div');pay.style.marginTop='14px';
+          pay.innerHTML='<b>Secure UPI payment</b><br>Amount to pay: <b>'+money(amount)+'</b><br><span style="font-size:11px">Payee: Gopal Kishan Mohanty · UPI ID: aranyapremium.koraput@axl</span>';
+          var payActions=document.createElement('div');payActions.className='actions';
+          function payLink(label,href){var link=document.createElement('a');link.href=href;link.textContent=label;link.style.cssText='display:inline-block;margin:6px 7px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';payActions.appendChild(link)}
+          payLink('Choose UPI app',generic);
+          payLink('Google Pay','tez://upi/pay?'+query);
+          payLink('PhonePe','phonepe://pay?'+query);
+          payLink('Paytm','paytmmp://pay?'+query);
+          var qrBtn=document.createElement('button');qrBtn.type='button';qrBtn.textContent='Show payment QR';qrBtn.style.marginTop='8px';
+          var qrHolder=document.createElement('div');qrHolder.style.cssText='margin-top:12px;background:white;padding:12px;display:inline-block;border-radius:8px';
+          qrBtn.onclick=async function(){if(qrHolder.childNodes.length){qrHolder.innerHTML='';qrBtn.textContent='Show payment QR';return}try{await loadQr();new QRCode(qrHolder,{text:generic,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});qrBtn.textContent='Hide payment QR'}catch(e){qrHolder.textContent='QR could not load. Please use a UPI app.'}};
+          pay.appendChild(payActions);pay.appendChild(qrBtn);pay.appendChild(qrHolder);
+          var note=document.createElement('small');note.textContent='After paying, return to your dashboard. Your payment status updates after the property verifies the bank credit.';note.style.cssText='display:block;margin-top:9px;line-height:1.5';pay.appendChild(note);
+          box.appendChild(pay);
+        }else{
+          var paidNote=document.createElement('p');paidNote.textContent='Your invoice is fully paid. You can download the PDF above.';box.appendChild(paidNote);
+        }
+        card.appendChild(box);
+      });
+      return;
+    }
     var cards=document.querySelectorAll('#bookings article.booking');
     cards.forEach(function(card,i){
       var b=visible[i];if(!b)return;
