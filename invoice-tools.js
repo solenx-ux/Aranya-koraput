@@ -111,25 +111,45 @@
       return '• '+String(item.description||'Service')+': '+money(item.amount);
     });
     var lines=[
-      '🌿 *ARANYA KORAPUT*',
-      'Your booking invoice is ready.',
+      '🌿 *ARANYA KORAPUT | BOOKING INVOICE*',
       '',
       '👤 Guest: *'+b.guest_name+'*',
+      '📞 Phone: '+b.phone,
       '🧾 Invoice: '+inv.invoice_number,
-      '🔖 Booking ref: '+b.reference,
-      '📅 '+b.check_in+' to '+b.check_out,
+      '🔖 Booking reference: '+b.reference,
+      '🏡 Room / package: '+b.room_type,
+      '🛏 Room selection: '+roomLabel,
+      '📅 Stay: '+b.check_in+' to '+b.check_out,
+      '👥 Guests: '+(b.guest_count||b.guest_type||'To be confirmed'),
+      '➕ Additional persons: '+Number(b.extra_person_count||0)+' · '+money(b.extra_person_charge),
+      '',
+      '🍽 FOOD & SERVICES',
+      'Meal: '+mealLabel,
+      'Breakfast: '+(breakfast?breakfast+' plate(s) · Puri, Upma & Ghughuni':'Not requested'),
+      'Special requests: '+(b.notes||'None'),
+      '',
+      '🧾 INVOICE ITEMS',
+      itemLines.join('\\n'),
       '',
       '💰 Total: *'+money(total)+'*',
       'Paid: '+money(paid),
-      'Balance: *'+money(due)+'*',
+      'Balance due: *'+money(due)+'*',
+      large?'40% advance required: '+money(advance):'Amount payable: '+money(due),
+      'Pay now: *'+money(collect)+'*',
+      'Balance after this payment: '+money(Math.max(0,due-collect)),
       '',
-      '📲 View and download your invoice PDF or pay securely from your customer dashboard:',
+      '📲 Pay using any UPI app:',
+      'Payee: Gopal Kishan Mohanty',
+      'UPI ID: aranyapremium.koraput@axl',
+      'Payment is marked received only after the property verifies the bank credit.',
+      '',
+      '📄 View and download your invoice PDF from the customer dashboard:',
       'https://www.aranyakoraput.in/admin.html',
+      'Sign in using the customer account linked to this booking.',
       '',
-      'Sign in using your registered customer account.',
       '🙏 Thank you for choosing *ARANYA KORAPUT* 🌳',
       '_Where Nature Feels Like Home_'
-    ].filter(Boolean));
+    ].filter(Boolean);
     var msg=lines.join('\n');
     var phone=String(b.phone||'').replace(/\D/g,'').slice(-10);
     if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
@@ -205,11 +225,14 @@
         box.className='receipt aranya-invoice-panel';
         box.style.marginTop='14px';
         if(!invoice){
-          if(booking.status==='confirmed'){
-            box.innerHTML='<b>Booking confirmed</b><br>Your invoice is being prepared by ARANYA KORAPUT. Payment options and PDF download will appear here as soon as the owner issues your invoice.';
-          }else{
-            box.innerHTML='<b>Invoice not issued yet</b><br>Invoice and payment options will appear here after your booking is confirmed and the owner creates the invoice.';
-          }
+          var waiting=booking.status==='confirmed';
+          box.innerHTML='<b>'+(waiting?'Booking confirmed · Invoice pending':'Booking enquiry received')+'</b><br>'+(waiting?'The owner needs to issue your invoice before payment and PDF download become available.':'Your enquiry is awaiting owner confirmation. Payment is not due until the booking is confirmed and an invoice is issued.');
+          var request=document.createElement('a');
+          var requestText='Hello ARANYA KORAPUT, please '+(waiting?'prepare the invoice and payment details':'update me on my booking enquiry')+' for booking '+booking.reference+'. Guest: '+booking.guest_name+'. Stay: '+booking.check_in+' to '+booking.check_out+'.';
+          request.href='https://wa.me/918320727954?text='+encodeURIComponent(requestText);
+          request.target='_blank';request.rel='noopener';request.textContent=waiting?'Request invoice & payment details on WhatsApp':'Contact ARANYA about this booking';
+          request.style.cssText='display:inline-block;margin-top:12px;padding:11px 15px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:700';
+          box.appendChild(request);
           card.appendChild(box);
           return;
         }
