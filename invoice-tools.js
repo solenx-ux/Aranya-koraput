@@ -140,6 +140,10 @@
       '📲 Pay using any UPI app:',
       'Payee: Gopal Kishan Mohanty',
       'UPI ID: aranyapremium.koraput@axl',
+      '40% advance payment: '+money(Math.min(due,Math.max(0,advance-paid))),
+      'Advance payment link: '+(function(){var p=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:Math.min(due,Math.max(0,advance-paid)).toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number+' advance'});return 'upi://pay?'+p.toString()})(),
+      'Full outstanding payment: '+money(due),
+      'Full payment link: '+(function(){var p=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:due.toFixed(2),cu:'INR',tn:'ARANYA '+inv.invoice_number+' full'});return 'upi://pay?'+p.toString()})(),
       'Payment is marked received only after the property verifies the bank credit.',
       '',
       '📄 View and download your invoice PDF from the customer dashboard:',
@@ -153,6 +157,17 @@
     var phone=String(b.phone||'').replace(/\D/g,'').slice(-10);
     if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
     window.open('https://wa.me/91'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  };
+  window.markAranyaInvoiceFullyPaid=async function(id){
+    var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;
+    var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));if(due<=0){alert('This invoice is already fully paid.');return}
+    if(!confirm('Record the full remaining balance of '+money(due)+' and mark this invoice as fully paid? Continue only if the money has reached your bank account.'))return;
+    var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;
+    var ref=prompt('UTR / transaction reference (optional):','')||null;
+    var result=await sb.rpc('admin_record_invoice_payment',{p_invoice_id:id,p_amount:due,p_payment_method:method,p_payment_reference:ref});
+    if(result.error){alert(result.error.message);return}
+    alert('Full outstanding balance recorded. Invoice is now fully paid.');
+    await loadBookings();
   };
   window.recordAranyaPayment=async function(id){var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;var balance=inv.total_amount-inv.amount_paid;var amount=Number(prompt('Amount received (outstanding '+money(balance)+'):',String(balance)));if(!Number.isInteger(amount)||amount<=0)return;var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;var ref=prompt('UTR / transaction reference (optional):','')||null;var r=await sb.rpc('admin_record_invoice_payment',{p_invoice_id:id,p_amount:amount,p_payment_method:method,p_payment_reference:ref});if(r.error){alert(r.error.message);return}await loadBookings()};
   var originalLoad=window.loadBookings;
@@ -276,7 +291,10 @@
       function addButton(label,fn){var button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;controls.appendChild(button)}
       addButton('Download PDF',function(){window.downloadAranyaInvoice(invoice.id)});
       addButton('WhatsApp invoice message',function(){window.whatsappAranyaInvoice(invoice.id)});
-      if(invoice.payment_status!=='paid')addButton('Record payment',function(){window.recordAranyaPayment(invoice.id)});
+      if(invoice.payment_status!=='paid'){
+        addButton('Record payment',function(){window.recordAranyaPayment(invoice.id)});
+        addButton('Mark fully paid',function(){window.markAranyaInvoiceFullyPaid(invoice.id)});
+      }
       if(due>0){
         var upi=document.createElement('div');upi.style.marginTop='10px';
         var collectNow=paymentToCollect(invoice,booking),advanceRequired=Math.ceil(Number(invoice.total_amount)*.4);
