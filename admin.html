@@ -75,7 +75,7 @@ body{position:relative;min-height:100vh;background-color:#f2f0e7!important;backg
 <div class="field"><label id="identifierLabel">Registered owner email</label><input id="identifier" type="email" placeholder="owner@example.com" autocomplete="username"></div>
 <div class="field hidden" id="passwordField"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Create or enter password"></div>
 
-<div class="field hidden" id="otpField"><label>6-digit verification code</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the OTP sent to you"></div><div class="actions hidden" id="otpActions" style="margin-top:12px"><button id="verifyOtpBtn" class="gold" style="flex:1" type="button">Verify OTP & continue</button></div><div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button></div><div class="auth-help"><button id="resendBtn" class="hidden" type="button">Resend confirmation email</button><button id="resetBtn" class="hidden" type="button">Forgot password?</button></div><p class="muted" id="loginMsg" role="status" aria-live="polite"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
+<div class="field hidden" id="otpField"><label>6-digit verification code</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the OTP sent to you"></div><div class="actions hidden" id="otpActions" style="margin-top:12px"><button id="verifyOtpBtn" class="gold" style="flex:1" type="button">Verify OTP & continue</button></div><div class="actions" style="margin-top:18px"><button id="loginBtn" class="gold" style="flex:1">Send secure sign-in link</button><button id="signupBtn" class="hidden" style="flex:1">Create account</button><button id="customerLinkBtn" class="hidden" type="button" style="flex:1">Email me a sign-in link</button></div><div class="auth-help"><button id="resendBtn" class="hidden" type="button">Resend confirmation email</button><button id="resetBtn" class="hidden" type="button">Forgot password?</button></div><p class="muted" id="loginMsg" role="status" aria-live="polite"></p><p class="muted" id="roleHint">Owner access uses a one-time secure sign-in link sent to the registered email. No password is required.</p></section>
 <section id="dashboard" class="hidden"><div class="toolbar"><div><h2 id="dashTitle">Booking enquiries</h2><p class="muted" id="dashSubtitle">Manage guest requests and availability.</p></div><button id="logoutBtn">Sign out</button></div><div class="cards"><div class="panel stat"><span class="muted">New enquiries</span><b id="newCount">0</b></div><div class="panel stat"><span class="muted">Confirmed</span><b id="confirmedCount">0</b></div><div class="panel stat"><span class="muted">Cancelled</span><b id="cancelledCount">0</b></div></div>
 <section id="ownerAnalytics" class="panel hidden" style="margin:18px 0;border:1px solid #c7a15d;background:linear-gradient(145deg,#fffdf7,#f2f0e6)">
  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
@@ -168,14 +168,15 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{
  $('#identifier').type='email';
  $('#identifier').placeholder=owner?'Owner email registered with property':'you@example.com';
  $('#loginBtn').textContent=owner?'Send secure sign-in link':'Sign in';
- $('#signupBtn').classList.toggle('hidden',!customer);
+ $('#signupBtn').classList.toggle('hidden',!customer);$('#customerLinkBtn').classList.toggle('hidden',!customer);
  $('#resendBtn').classList.add('hidden');
  $('#otpField').classList.add('hidden');$('#otpActions').classList.add('hidden');
  $('#resetBtn').classList.toggle('hidden',owner);
  $('#roleHint').textContent=owner?'Owner access uses a one-time secure sign-in link. No password is required.':role==='agent'?'Agent accounts are created by the owner. Use your registered email and password.':'Enter your email address and password. Create an account to receive a 6-digit code by email, verify it here, then access your customer booking history.';
  say('');
 });
-function authRedirect(){return location.origin+location.pathname}
+function authRedirect(){return 'https://www.aranyakoraput.in/admin.html'}
+function authWithTimeout(promise,ms=25000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('The sign-in service is taking too long to respond. Please try again in a minute.')),ms))])}
 function normalizeCustomerPhone(value){
  let digits=String(value||'').replace(/\D/g,'');
  if(digits.length===10) digits='91'+digits;
@@ -195,27 +196,35 @@ function friendlyAuthError(error){
  return m;
 }
 $('#loginBtn').onclick=async()=>{
- if(!sb){say('The secure login service is not configured. Please contact the property owner.');return}
+ if(!sb){say('Secure sign-in is temporarily unavailable. Please contact the property owner.');return}
  const identifier=$('#identifier').value.trim(),pass=$('#password').value;
- if(!identifier){say('Enter your registered email address or phone number.');return}
- if(role==='owner'){
-  if(identifier.toLowerCase()!==String(window.ARANYA_OWNER_EMAIL||'').toLowerCase()){say('This email is not configured as the owner account.');return}
-  $('#loginBtn').disabled=true;
-  const {error}=await sb.auth.signInWithOtp({email:identifier.toLowerCase(),options:{emailRedirectTo:authRedirect(),shouldCreateUser:false}});
-  $('#loginBtn').disabled=false;
-  say(error?friendlyAuthError(error):'A secure sign-in link has been sent. Open it on this device. Check spam if it does not arrive.');
-  return;
- }
- if(!pass){say('Enter your password.');return}
- const normalized=identifier.toLowerCase();
- if(!validCustomerEmail(normalized)){say('Enter a valid email address.');return}
- $('#loginBtn').disabled=true;
- const credentials={email:normalized,password:pass};
- const {error}=await sb.auth.signInWithPassword(credentials);
- $('#loginBtn').disabled=false;
- if(error){say(friendlyAuthError(error));if(isEmail&&/not confirmed/i.test(error.message))$('#resendBtn').classList.remove('hidden');return}
- localStorage.setItem('aranya_last_activity',String(Date.now()));
- await openPortal();
+ if(!identifier){say('Enter your registered email address.');return}
+ const email=identifier.toLowerCase();
+ if(!validCustomerEmail(email)){say('Enter a valid email address.');return}
+ $('#loginBtn').disabled=true;$('#loginBtn').textContent=role==='owner'?'Sending sign-in link…':'Signing in…';
+ try{
+  if(role==='owner'){
+   if(email!==String(window.ARANYA_OWNER_EMAIL||'').toLowerCase()){say('This email is not configured as the owner account.');return}
+   const {error}=await authWithTimeout(sb.auth.signInWithOtp({email,options:{emailRedirectTo:authRedirect(),shouldCreateUser:false}}));
+   if(error)throw error;
+   say('Sign-in request accepted. Check your inbox and spam folder. If no email arrives within a few minutes, contact the owner because email delivery may need attention.');
+   return;
+  }
+  if(!pass){say('Enter your password, or use “Email me a sign-in link”.');return}
+  const {error}=await authWithTimeout(sb.auth.signInWithPassword({email,password:pass}));
+  if(error)throw error;
+  localStorage.setItem('aranya_last_activity',String(Date.now()));await openPortal();
+ }catch(error){say(friendlyAuthError(error));}
+ finally{$('#loginBtn').disabled=false;$('#loginBtn').textContent=role==='owner'?'Send secure sign-in link':'Sign in';}
+};
+$('#customerLinkBtn').onclick=async()=>{
+ const email=$('#identifier').value.trim().toLowerCase();
+ if(!sb){say('Secure sign-in is temporarily unavailable.');return}
+ if(!validCustomerEmail(email)){say('Enter your registered customer email address.');return}
+ const button=$('#customerLinkBtn');button.disabled=true;button.textContent='Sending link…';
+ try{const {error}=await authWithTimeout(sb.auth.signInWithOtp({email,options:{emailRedirectTo:authRedirect(),shouldCreateUser:false}}));if(error)throw error;say('Customer sign-in link request accepted. Check your inbox and spam folder.');}
+ catch(error){say(friendlyAuthError(error));}
+ finally{button.disabled=false;button.textContent='Email me a sign-in link';}
 };
 let pendingCustomerOtp=null;
 $('#signupBtn').onclick=async()=>{
