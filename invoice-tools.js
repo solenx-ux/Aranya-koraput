@@ -133,7 +133,7 @@
       '💰 Total: *'+money(total)+'*',
       'Paid: '+money(paid),
       'Balance due: *'+money(due)+'*',
-      large?'40% advance required: '+money(advance):'Amount payable: '+money(due),
+      '40% advance required: '+money(advance),
       'Pay now: *'+money(collect)+'*',
       'Balance after this payment: '+money(Math.max(0,due-collect)),
       '',
