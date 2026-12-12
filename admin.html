@@ -236,20 +236,29 @@ $('#signupBtn').onclick=async()=>{
  if(!validCustomerEmail(normalized)){say('Enter a valid email address, for example name@example.com.');return}
  $('#signupBtn').disabled=true;
  const authInput={email:normalized,password:pass,options:{emailRedirectTo:'https://www.aranyakoraput.in/admin.html?portal=customer',data:{requested_role:'customer'}}};
- say('Creating your secure customer account and sending your verification code…');
- const {data,error}=await sb.auth.signUp(authInput);
- $('#signupBtn').disabled=false;
- if(error){say(friendlyAuthError(error));return}
- if(data.session){
-  localStorage.setItem('aranya_last_activity',String(Date.now()));
-  say('Your customer account is verified. Opening your booking portal…');
-  await openPortal();return;
- }
- pendingCustomerOtp={identifier:normalized,isEmail:true};
- $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
- $('#resendBtn').classList.remove('hidden');
- $('#otpCode').value='';$('#otpCode').focus();
- say('A 6-digit verification code has been sent to '+normalized+'. Enter the code above to verify your email and activate your customer account.');
+ say('Creating your secure customer account…');
+ try{
+  const {data,error}=await authWithTimeout(sb.auth.signUp(authInput),30000);
+  if(error)throw error;
+  if(data.session){
+   localStorage.setItem('aranya_last_activity',String(Date.now()));
+   say('Your customer account is verified. Opening your booking portal…');
+   await openPortal();return;
+  }
+  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+   pendingCustomerOtp={identifier:normalized,isEmail:true};
+   $('#otpField').classList.add('hidden');$('#otpActions').classList.add('hidden');
+   $('#resendBtn').classList.remove('hidden');
+   say('An account already exists with this email. Sign in using its existing password. If the account is still unverified, use Resend confirmation email.');
+   return;
+  }
+  pendingCustomerOtp={identifier:normalized,isEmail:true};
+  $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
+  $('#resendBtn').classList.remove('hidden');
+  $('#otpCode').value='';$('#otpCode').focus();
+  say('Registration request accepted. A verification email should arrive shortly. Check Spam if it does not appear. If no email arrives, the authentication email service needs configuration.');
+ }catch(error){say(friendlyAuthError(error));}
+ finally{$('#signupBtn').disabled=false;}
 };
 $('#verifyOtpBtn').onclick=async()=>{
  if(!sb||!pendingCustomerOtp){say('Create your customer account first to request an OTP.');return}
@@ -265,12 +274,17 @@ $('#verifyOtpBtn').onclick=async()=>{
  await openPortal();
 };
 $('#resendBtn').onclick=async()=>{
- const pending=pendingCustomerOtp;
- if(!pending){say('Create your customer account first, then request an OTP.');return}
+ const pending=pendingCustomerOtp||{identifier:$('#identifier').value.trim().toLowerCase(),isEmail:true};
+ if(!pending.identifier||!validCustomerEmail(pending.identifier)){say('Enter the email address used to create your account.');return}
  $('#resendBtn').disabled=true;
- const {error}=await sb.auth.resend({type:'signup',email:pending.identifier});
- $('#resendBtn').disabled=false;
- say(error?friendlyAuthError(error):'A new 6-digit OTP has been requested. Check your email inbox/spam or SMS messages.');
+ try{
+  const {error}=await authWithTimeout(sb.auth.resend({type:'signup',email:pending.identifier,options:{emailRedirectTo:'https://www.aranyakoraput.in/admin.html?portal=customer'}}),30000);
+  if(error)throw error;
+  pendingCustomerOtp=pending;
+  $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
+  say('A new signup confirmation email was requested. If it contains a link instead of a 6-digit code, the Supabase Confirm sign up template needs {{ .Token }}.');
+ }catch(error){say(friendlyAuthError(error));}
+ finally{$('#resendBtn').disabled=false;}
 };
 $('#resetBtn').onclick=async()=>{
  const email=$('#identifier').value.trim().toLowerCase();
