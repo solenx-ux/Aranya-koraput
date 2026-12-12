@@ -371,10 +371,10 @@ function renderAvailabilityCalendar(){
   const num=document.createElement('strong');num.textContent=day;num.style.fontSize='13px';cell.appendChild(num);
   if(info){
    const available=info.acAvailable+info.nonAvailable,limited=(info.acAvailable<info.acTotal)||(info.nonAvailable<info.nonTotal);
-   const dot=document.createElement('span');dot.textContent=info.blocked||available===0?'🔴':limited?'🟠':'🟢';dot.style.fontSize='10px';cell.appendChild(dot);
+   const dot=document.createElement('span');dot.textContent=info.bookingColor==='red'||info.blocked||available===0?'🔴':info.bookingColor==='orange'||limited?'🟠':'🟢';dot.style.fontSize='10px';cell.appendChild(dot);
    const a=document.createElement('span');a.textContent='A '+info.acAvailable;cell.appendChild(a);
    const n=document.createElement('span');n.textContent='N '+info.nonAvailable;cell.appendChild(n);
-   if(info.blocked)cell.style.background='#fce8e5';else if(available===0)cell.style.background='#fce8e5';else if(limited)cell.style.background='#fff3dc';
+   if(info.bookingColor==='red'||info.blocked||available===0)cell.style.background='#fce8e5';else if(info.bookingColor==='orange'||limited)cell.style.background='#fff3dc';
    cell.title=date+' · AC '+info.acAvailable+'/'+info.acTotal+' · Non-AC '+info.nonAvailable+'/'+info.nonTotal;
    cell.onclick=()=>{$('#availabilityDayDetail').textContent=date+' · AC: '+info.acAvailable+' of '+info.acTotal+' available · Non-AC: '+info.nonAvailable+' of '+info.nonTotal+' available'+(info.blocked?' · A package booking blocks private-room inventory for this date.':'');};
   }else{cell.disabled=true;cell.style.opacity='.45'}
@@ -389,18 +389,26 @@ async function loadAvailabilityCalendar(){
  try{
   const [invResult,bookingResult]=await Promise.all([
    sb.from('room_inventory').select('room_type,total_rooms,is_available'),
-   sb.from('bookings').select('check_in,check_out,room_type,room_count,ac_room_count,non_ac_room_count,booking_type,status').eq('status','confirmed').lt('check_in',end).gt('check_out',start)
+   sb.from('bookings').select('id,check_in,check_out,room_type,room_count,ac_room_count,non_ac_room_count,booking_type,status').eq('status','confirmed').lt('check_in',end).gt('check_out',start)
   ]);
   if(invResult.error)throw invResult.error;if(bookingResult.error)throw bookingResult.error;
   const inv=invResult.data||[],bookings=bookingResult.data||[];
+  const invoiceResult=bookings.length?await sb.from('invoices').select('booking_id,total_amount,amount_paid,payment_status').in('booking_id',bookings.map(b=>b.id)): {data:[],error:null};
+  if(invoiceResult.error)throw invoiceResult.error;
+  const invoiceByBooking={};(invoiceResult.data||[]).forEach(x=>invoiceByBooking[x.booking_id]=x);
   const acInv=inv.find(x=>x.room_type==='AC Private Room'),nonInv=inv.find(x=>x.room_type==='Non-AC Private Room');
   if(!acInv||!nonInv)throw new Error('Room inventory settings could not be found.');
   availabilityCalendarData={};
   const today=localIsoDate(new Date());
   for(let day=1;day<=new Date(year,month+1,0).getDate();day++){
    const date=localIsoDate(new Date(year,month,day)),next=localIsoDate(new Date(year,month,day+1));
-   let acBooked=0,nonBooked=0,blocked=false;
+   let acBooked=0,nonBooked=0,blocked=false,bookingColor='green';
    bookings.filter(b=>b.check_in<next&&b.check_out>date).forEach(b=>{
+    const invoice=invoiceByBooking[b.id];
+    const paid=Number(invoice&&invoice.amount_paid||0),total=Number(invoice&&invoice.total_amount||0);
+    const isFullyPaid=invoice&&(invoice.payment_status==='paid'||(total>0&&paid>=total));
+    const isPartiallyPaid=invoice&&paid>0&&!isFullyPaid;
+    if(isFullyPaid)bookingColor='red';else if(isPartiallyPaid&&bookingColor!=='red')bookingColor='orange';
     if(b.booking_type==='entire_floor'||b.booking_type==='all_rooms'){blocked=true;return}
     if(b.booking_type==='individual_room'){
      if(b.ac_room_count!==null||b.non_ac_room_count!==null){acBooked+=Number(b.ac_room_count||0);nonBooked+=Number(b.non_ac_room_count||0)}
@@ -409,7 +417,7 @@ async function loadAvailabilityCalendar(){
     }
    });
    const acTotal=Number(acInv.total_rooms||0),nonTotal=Number(nonInv.total_rooms||0);
-   availabilityCalendarData[date]={acTotal,nonTotal,acAvailable:blocked||!acInv.is_available?0:Math.max(0,acTotal-acBooked),nonAvailable:blocked||!nonInv.is_available?0:Math.max(0,nonTotal-nonBooked),blocked,past:date<today};
+   availabilityCalendarData[date]={acTotal,nonTotal,acAvailable:blocked||!acInv.is_available?0:Math.max(0,acTotal-acBooked),nonAvailable:blocked||!nonInv.is_available?0:Math.max(0,nonTotal-nonBooked),blocked,bookingColor,past:date<today};
   }
   renderAvailabilityCalendar();if(message)message.textContent='Availability reflects confirmed bookings and current owner inventory. Enquiries do not block rooms until confirmed.';
  }catch(error){if(message)message.textContent='Could not load calendar: '+(error.message||'Please refresh.');console.error(error)}
