@@ -158,6 +158,21 @@
     if(phone.length!==10){alert('This booking does not have a valid 10-digit mobile number.');return}
     window.open('https://wa.me/91'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
   };
+  window.recordAranyaPartialPaymentAndReserve=async function(id){
+    var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;
+    var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
+    if(due<=1){alert('There is no outstanding balance for a partial payment.');return}
+    var amount=Number(prompt('Enter the partial amount actually received. Outstanding balance: '+money(due),String(Math.min(due-1,Math.ceil(Number(inv.total_amount)*.4)))));
+    if(!Number.isInteger(amount)||amount<=0)return;
+    if(amount>=due){alert('For a full payment, use Mark fully paid.');return}
+    if(!confirm('Record '+money(amount)+' as partially paid and confirm the room reservation? The remaining due will be '+money(due-amount)+'. The reservation will be checked for availability.'))return;
+    var method=prompt('Payment method (UPI / Cash / Bank transfer):','UPI');if(!method)return;
+    var ref=prompt('UTR / transaction reference (optional):','')||null;
+    var result=await sb.rpc('admin_record_partial_payment_and_confirm',{p_invoice_id:id,p_amount:amount,p_payment_method:method,p_payment_reference:ref});
+    if(result.error){alert('Payment and reservation were not saved: '+result.error.message);return}
+    alert('Partial payment recorded. Booking confirmed and room reservation secured. Remaining balance: '+money(due-amount)+'.');
+    await loadBookings();
+  };
   window.markAranyaInvoiceFullyPaid=async function(id){
     var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;
     var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));if(due<=0){alert('This invoice is already fully paid.');return}
@@ -293,6 +308,7 @@
       addButton('WhatsApp invoice message',function(){window.whatsappAranyaInvoice(invoice.id)});
       if(invoice.payment_status!=='paid'){
         addButton('Record payment',function(){window.recordAranyaPayment(invoice.id)});
+        addButton('Partially paid & reserve room',function(){window.recordAranyaPartialPaymentAndReserve(invoice.id)});
         addButton('Mark fully paid',function(){window.markAranyaInvoiceFullyPaid(invoice.id)});
       }
       if(due>0){
