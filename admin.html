@@ -265,7 +265,7 @@ $('#verifyOtpBtn').onclick=async()=>{
  const token=$('#otpCode').value.trim();
  if(!/^\d{6}$/.test(token)){say('Enter the 6-digit OTP.');return}
  $('#verifyOtpBtn').disabled=true;
- const {data,error}=await sb.auth.verifyOtp({email:pendingCustomerOtp.identifier,token,type:'signup'});
+ const {data,error}=await sb.auth.verifyOtp({email:pendingCustomerOtp.identifier,token,type:'email'});
  $('#verifyOtpBtn').disabled=false;
  if(error){say(friendlyAuthError(error));return}
  if(!data.session){say('OTP verified, but no active session was returned. Please sign in using your new account.');return}
