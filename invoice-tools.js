@@ -97,9 +97,8 @@
     var b=(window.__rows||[]).find(function(x){return x.id===inv?.booking_id});
     if(!inv||!b){alert('Refresh the owner dashboard and try again.');return}
     var total=Number(inv.total_amount||0),paid=Number(inv.amount_paid||0),due=Math.max(0,total-paid);
-    var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
-    var advance=large?Math.ceil(total*.4):total;
-    var collect=large&&paid<advance?Math.max(0,Math.min(due,advance-paid)):due;
+    var advance=Math.ceil(total*.4);
+    var collect=paid<advance?Math.max(0,Math.min(due,advance-paid)):due;
     var roomLabel=b.room_type==='Mixed Private Rooms'
       ?Number(b.ac_room_count||0)+' AC + '+Number(b.non_ac_room_count||0)+' Non-AC room(s)'
       :b.room_type;
@@ -160,8 +159,6 @@
   async function loadQr(){if(window.QRCode)return;await new Promise(function(resolve,reject){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
   function paymentToCollect(inv,b){
     var due=Math.max(0,Number(inv.total_amount)-Number(inv.amount_paid));
-    var large=b.booking_type==='entire_floor'||Number(b.room_count)>2;
-    if(!large)return due;
     var advance=Math.ceil(Number(inv.total_amount)*.4);
     return Number(inv.amount_paid)<advance?Math.min(due,advance-Number(inv.amount_paid)):due;
   }
@@ -242,13 +239,12 @@
         var download=document.createElement('button');download.type='button';download.textContent='Download invoice PDF';download.onclick=function(){window.downloadAranyaInvoice(invoice.id)};actions.appendChild(download);
         box.appendChild(actions);
         if(due>0){
-          var large=booking.booking_type==='entire_floor'||Number(booking.room_count)>2;
-          var advance=large?Math.ceil(Number(invoice.total_amount)*.4):Number(invoice.total_amount);
-          var amount=large&&Number(invoice.amount_paid)<advance?Math.min(due,advance-Number(invoice.amount_paid)):due;
+          var advance=Math.ceil(Number(invoice.total_amount)*.4);
+          var amount=Number(invoice.amount_paid)<advance?Math.min(due,advance-Number(invoice.amount_paid)):due;
           var params=new URLSearchParams({pa:'aranyapremium.koraput@axl',pn:'Gopal Kishan Mohanty',am:amount.toFixed(2),cu:'INR',tn:'ARANYA '+invoice.invoice_number});
           var query=params.toString(),generic='upi://pay?'+query;
           var pay=document.createElement('div');pay.style.marginTop='14px';
-          var paymentLabel=large?(Number(invoice.amount_paid)<advance?'40% advance of total payment':'Remaining balance'):'Full outstanding payment';
+          var paymentLabel=Number(invoice.amount_paid)<advance?'40% advance of total payment':'Remaining balance';
           pay.innerHTML='<b>UPI payment</b><br><span style="font-size:12px;font-weight:700;color:#1d4936">'+paymentLabel+'</span><br>Amount to pay: <b>'+money(amount)+'</b><br><span style="font-size:11px">Payee: Gopal Kishan Mohanty · UPI ID: aranyapremium.koraput@axl</span>';
           var payActions=document.createElement('div');payActions.className='actions';
           function payLink(label,href){var link=document.createElement('a');link.href=href;link.textContent=label;link.style.cssText='display:inline-block;margin:6px 7px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';payActions.appendChild(link)}
@@ -283,8 +279,8 @@
       if(invoice.payment_status!=='paid')addButton('Record payment',function(){window.recordAranyaPayment(invoice.id)});
       if(due>0){
         var upi=document.createElement('div');upi.style.marginTop='10px';
-        var collectNow=paymentToCollect(invoice,booking),largeBooking=booking.booking_type==='entire_floor'||Number(booking.room_count)>2,advanceRequired=largeBooking?Math.ceil(Number(invoice.total_amount)*.4):0;
-        upi.innerHTML='<b>Direct UPI payment</b><br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br>'+(largeBooking?'40% advance required: '+money(advanceRequired)+'<br>Pay now: '+money(collectNow)+'<br>Balance after advance: '+money(Math.max(0,due-collectNow)):'Amount payable: '+money(collectNow));
+        var collectNow=paymentToCollect(invoice,booking),advanceRequired=Math.ceil(Number(invoice.total_amount)*.4);
+        upi.innerHTML='<b>Direct UPI payment</b><br>Payee: Gopal Kishan Mohanty<br>UPI ID: aranyapremium.koraput@axl<br>40% advance required: '+money(advanceRequired)+'<br>Pay now: '+money(collectNow)+'<br>Balance after payment: '+money(Math.max(0,due-collectNow));
         var pay=document.createElement('a');pay.href=upiUri(invoice,booking);pay.textContent='Pay '+money(collectNow)+' using UPI';pay.style.cssText='display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border-radius:24px;background:#10251b;color:white;text-decoration:none;font-size:12px;font-weight:600';
         var qr=document.createElement('button');qr.type='button';qr.textContent='Show QR code';qr.style.marginTop='10px';var holder=document.createElement('div');holder.style.marginTop='10px';
         qr.onclick=async function(){if(holder.childNodes.length){holder.innerHTML='';qr.textContent='Show QR code';return}try{await loadQr();new QRCode(holder,{text:upiUri(invoice,booking),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});qr.textContent='Hide QR code'}catch(e){holder.textContent='QR could not load. Use the UPI ID above.'}};
