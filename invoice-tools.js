@@ -172,6 +172,7 @@
     if(result.error){alert('Payment and reservation were not saved: '+result.error.message);return}
     alert('Partial payment recorded. Booking confirmed and room reservation secured. Remaining balance: '+money(due-amount)+'.');
     await loadBookings();
+    if(typeof window.loadAvailabilityCalendar==='function')await window.loadAvailabilityCalendar();
   };
   window.markAranyaInvoiceFullyPaid=async function(id){
     var inv=(window.__invoiceRows||[]).find(function(x){return x.id===id});if(!inv)return;
