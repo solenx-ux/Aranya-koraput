@@ -456,7 +456,7 @@ offlineEl('offlinePrev').onclick=()=>{offlineCalendarDate=new Date(offlineCalend
 offlineEl('offlineNext').onclick=()=>{offlineCalendarDate=new Date(offlineCalendarDate.getFullYear(),offlineCalendarDate.getMonth()+1,1);renderOfflineCalendar()};
 offlineEl('offlineRefresh').onclick=loadOfflineBookings;setOfflineStatus('partially_booked');
 
-async function editBookingEnquiry(id){
+window.editBookingEnquiry=async function(id){
  const b=(window.__rows||[]).find(x=>x.id===id);if(!b){alert('Refresh and try again.');return}
  const ask=(label,value)=>prompt(label,String(value??''));const num=(label,value)=>{const v=ask(label,value);if(v===null)return null;const n=Number(v);if(!Number.isInteger(n)||n<0){alert(label+' must be a non-negative whole number.');return undefined}return n};
  const guest_name=ask('Guest name',b.guest_name);if(guest_name===null)return;
@@ -480,11 +480,17 @@ async function editBookingEnquiry(id){
  if(booking_type==='individual_rooms'&&ac_room_count+non_ac_room_count!==room_count){alert('For individual rooms, AC + Non-AC room counts must equal total rooms.');return}
  if(!confirm('Save these changes to the customer booking enquiry?'))return;
  const changes={guest_name,phone,check_in,check_out,room_type,booking_type,room_count,ac_room_count,non_ac_room_count,guest_type,guest_count,extra_person_count,extra_person_charge,food_choice,meal_count,breakfast_count,notes};
- const result=await sb.rpc('admin_update_booking',{p_booking_id:id,p_changes:changes});
- if(result.error){alert('Could not update booking: '+result.error.message);return}
- alert('Booking enquiry updated. If an invoice already exists, review it separately so its total matches the revised booking.');
- await loadBookings();
-}
+ try{
+  const result=await sb.rpc('admin_update_booking',{p_booking_id:id,p_changes:changes});
+  if(result.error)throw result.error;
+  const saved=result.data;
+  if(!saved||saved.id!==id)throw new Error('The database did not return the updated booking. Please refresh and check before trying again.');
+  await loadBookings();
+  const refreshed=(window.__rows||[]).find(x=>x.id===id);
+  if(!refreshed||refreshed.guest_name!==guest_name||refreshed.check_in!==check_in||refreshed.check_out!==check_out){throw new Error('The save request completed, but the refreshed booking does not match the edits. Please contact support before making another change.');}
+  alert('Booking enquiry saved and verified. The updated details are now displayed. If an invoice already exists, review its total separately.');
+ }catch(error){console.error('Booking edit failed:',error);alert('Could not save booking changes: '+(error.message||String(error)));}
+};
 async function changeStatus(id,status){const {error}=await sb.rpc('admin_set_booking_status',{p_booking_id:id,p_status:status});if(error){alert(error.message);return}await loadBookings();if(role==='owner')await loadAvailabilityCalendar()}
 async function receipt(id){
  const b=(window.__rows||[]).find(x=>x.id===id);if(!b){alert('Refresh and try again');return}
