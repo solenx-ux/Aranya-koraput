@@ -918,6 +918,18 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  (async function(){
   const track=document.getElementById('galleryTrack');if(!track||!window.aranyaSupabase)return;
   const client=window.aranyaSupabase;
+  // Restore uploaded photos from Storage on every page load, for all visitors.
+  try{
+   const {data:stored,error:storageError}=await client.storage.from('aranya-gallery').list('gallery',{limit:100});
+   if(storageError)throw storageError;
+   const files=stored||[];
+   track.querySelectorAll('.gallery-item').forEach(tile=>{
+    const index=Number(tile.dataset.galleryIndex)+1;
+    const prefix='photo-'+String(index).padStart(2,'0');
+    const match=files.filter(f=>f.name===prefix||f.name.startsWith(prefix+'.')).sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0))[0];
+    if(match){const {data}=client.storage.from('aranya-gallery').getPublicUrl('gallery/'+match.name);const img=tile.querySelector('img');img.src=data.publicUrl+'?v='+encodeURIComponent(match.updated_at||match.created_at||Date.now());img.removeAttribute('srcset')}
+   });
+  }catch(e){console.warn('Could not restore saved gallery photos',e)}
   try{
    const {data:{user}}=await client.auth.getUser();if(!user)return;
    const {data:profile,error:profileError}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
