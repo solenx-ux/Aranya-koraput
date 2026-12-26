@@ -431,7 +431,7 @@ async function loadAvailabilityCalendar(){
     }
    });
    const acTotal=Number(override?override.ac_rooms:acInv.total_rooms),nonTotal=Number(override?override.non_ac_rooms:nonInv.total_rooms);
-   const acAvailable=Math.max(0,(acInv.is_available?acTotal:0)-acBooked),nonAvailable=Math.max(0,(nonInv.is_available?nonTotal:0)-nonBooked);
+   const acAvailable=Math.max(0,((override||acInv.is_available)?acTotal:0)-acBooked),nonAvailable=Math.max(0,((override||nonInv.is_available)?nonTotal:0)-nonBooked);
    availabilityCalendarData[date]={acTotal,nonTotal,acAvailable:blocked?0:acAvailable,nonAvailable:blocked?0:nonAvailable,blocked,overridden:!!override,past:date<today};
   }
   renderAvailabilityCalendar();if(message)message.textContent='Green = rooms available, orange = limited, red = no rooms available on that date. Date-specific settings affect only that date.';
