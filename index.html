@@ -742,23 +742,18 @@ async function refreshRoomAvailability(){
  const ci=$('#checkIn').value,co=$('#checkOut').value,box=$('#dateAvailability');
  if(roomSelect.value==='Entire 1st Floor Package'||roomSelect.value==='All 6 Private Rooms Package'){box.textContent='Package availability is checked by our team for your selected dates.';lastAvailability=null;return}
  if(!ci||!co||co<=ci){box.textContent='Choose valid check-in and check-out dates to see live AC and Non-AC availability.';lastAvailability=null;updateRoomQuantityOptions(acRoomQty,3);updateRoomQuantityOptions(nonAcRoomQty,3);return}
- box.textContent='Checking live room availability…';
+ box.textContent='Checking availability for your selected dates…';
  try{
   const {data,error}=await window.aranyaSupabase.rpc('get_room_availability',{p_check_in:ci,p_check_out:co});
   if(error)throw error;
-  const acItem=(data||[]).find(x=>x.room_type==='AC Private Room');
-  const nonItem=(data||[]).find(x=>x.room_type==='Non-AC Private Room');
-  const acAvailable=acItem&&acItem.is_available?Number(acItem.available_rooms):0;
-  const nonAvailable=nonItem&&nonItem.is_available?Number(nonItem.available_rooms):0;
-  updateRoomQuantityOptions(acRoomQty,acAvailable);
-  updateRoomQuantityOptions(nonAcRoomQty,nonAvailable);
-  const ac=Number(acRoomQty.value||0),non=Number(nonAcRoomQty.value||0);
-  const issues=[];
+  const acItem=(data||[]).find(x=>x.room_type==='AC Private Room'),nonItem=(data||[]).find(x=>x.room_type==='Non-AC Private Room');
+  const acAvailable=acItem&&acItem.is_available?Number(acItem.available_rooms):0,nonAvailable=nonItem&&nonItem.is_available?Number(nonItem.available_rooms):0;
+  updateRoomQuantityOptions(acRoomQty,acAvailable);updateRoomQuantityOptions(nonAcRoomQty,nonAvailable);
+  const ac=Number(acRoomQty.value||0),non=Number(nonAcRoomQty.value||0),issues=[];
   if(ac>acAvailable)issues.push('AC selected '+ac+', available '+acAvailable);
   if(non>nonAvailable)issues.push('Non-AC selected '+non+', available '+nonAvailable);
   lastAvailability={ci,co,ac,non,acAvailable,nonAvailable,valid:issues.length===0};
-  const availabilityLine='For '+ci+' to '+co+': '+acAvailable+' AC room(s) and '+nonAvailable+' Non-AC room(s) available.';
-  box.textContent=availabilityLine+(issues.length?' Please reduce your selection: '+issues.join('; '):' You can select the quantities shown above. Final confirmation is subject to owner approval.');
+  box.textContent='For '+ci+' to '+co+': '+acAvailable+' AC room(s) and '+nonAvailable+' Non-AC room(s) available across every night of your stay.'+(issues.length?' Please reduce your selection: '+issues.join('; '):' You can select the quantities shown above. Final confirmation is subject to owner approval.');
  }catch(err){lastAvailability=null;updateRoomQuantityOptions(acRoomQty,3);updateRoomQuantityOptions(nonAcRoomQty,3);box.textContent='Could not check live availability. Please contact us to confirm before submitting.';console.error(err)}
 }
 function updateStayNights(){
