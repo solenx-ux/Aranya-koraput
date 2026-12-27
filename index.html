@@ -684,7 +684,14 @@ body{overflow-x:hidden}
 .seasonal-snowflake{position:absolute;top:-12vh;color:#fff;font-family:Arial,sans-serif;text-shadow:0 1px 5px #17332655;will-change:transform;animation:seasonalSnowfall linear infinite;user-select:none}
 .seasonal-snowflake.snow-small{font-size:7px;opacity:.48}
 .seasonal-snowflake.snow-medium{font-size:14px;opacity:.7}
-.seasonal-snowflake.snow-large{font-size:23px;opacity:.88}
+.seasonal-snowflake.snow-large{font-size:25px;opacity:.9}
+.seasonal-snowflake.snow-huge{font-size:38px;opacity:.98;text-shadow:0 0 9px #fff,0 1px 8px #17332666}
+.seasonal-lights{position:fixed;top:0;left:0;width:100%;height:34px;z-index:30;pointer-events:none;overflow:hidden}
+.seasonal-lights:before{content:"";position:absolute;left:-2%;right:-2%;top:-17px;height:34px;border-bottom:2px solid #243a2c;border-radius:0 0 50% 50%}
+.seasonal-bulb{position:absolute;top:10px;width:9px;height:13px;border-radius:45% 45% 50% 50%;background:var(--bulb);box-shadow:0 0 5px 2px var(--bulb),0 0 13px 3px var(--bulb);animation:christmasTwinkle 1.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.seasonal-bulb:before{content:"";position:absolute;top:-3px;left:2px;width:5px;height:4px;background:#344638;border-radius:2px 2px 0 0}
+@keyframes christmasTwinkle{from{opacity:.58;filter:brightness(.8)}to{opacity:1;filter:brightness(1.55)}}
+@media(prefers-reduced-motion:reduce){.seasonal-snow,.seasonal-lights{display:none!important}}
 @keyframes seasonalSnowfall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(24px,50vh,0) rotate(180deg)}100%{transform:translate3d(-18px,112vh,0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.seasonal-snow{display:none!important}}
 </style><meta name="google-site-verification" content="dVm21MRMdjta8i0xX41VKrBD8ikOdXCy7HgVsGII_V8" />
@@ -971,22 +978,32 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  })();
 
 
-// Seasonal snowfall for Christmas and New Year, automatically ending after 2 January.
+// Christmas and New Year snowfall with varied flake sizes and festive lights.
 (function(){
  const now=new Date(),month=now.getMonth(),day=now.getDate();
  const season=(month===11)||(month===0&&day<=2);
  if(!season||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const layer=document.createElement('div');layer.className='seasonal-snow';layer.setAttribute('aria-hidden','true');
- const count=window.matchMedia('(max-width: 760px)').matches?30:54;
- const sizes=['snow-small','snow-small','snow-small','snow-medium','snow-medium','snow-large'];
+ const mobile=window.matchMedia('(max-width: 760px)').matches;
+ const count=mobile?34:62;
+ const sizes=['snow-small','snow-small','snow-small','snow-medium','snow-medium','snow-large','snow-large','snow-huge'];
  for(let i=0;i<count;i++){
-  const flake=document.createElement('span');flake.className='seasonal-snowflake '+sizes[Math.floor(Math.random()*sizes.length)];
-  flake.textContent=i%3===0?'❄':'•';
+  const size=sizes[Math.floor(Math.random()*sizes.length)];
+  const flake=document.createElement('span');flake.className='seasonal-snowflake '+size;flake.textContent='❄';
   flake.style.left=(Math.random()*100)+'%';
-  flake.style.animationDuration=(9+Math.random()*15)+'s';
-  flake.style.animationDelay=(-Math.random()*24)+'s';
+  flake.style.fontSize=({'snow-small':7+Math.random()*3,'snow-medium':13+Math.random()*5,'snow-large':23+Math.random()*7,'snow-huge':34+Math.random()*12})[size]+'px';
+  flake.style.animationDuration=(9+Math.random()*15)+'s';flake.style.animationDelay=(-Math.random()*24)+'s';
   layer.appendChild(flake);
  }
  document.body.appendChild(layer);
+ const lights=document.createElement('div');lights.className='seasonal-lights';lights.setAttribute('aria-hidden','true');
+ const colors=['#ff3b30','#ffd166','#38d66b','#4db8ff','#ff8a36'];
+ const bulbs=mobile?19:30;
+ for(let i=0;i<bulbs;i++){
+  const bulb=document.createElement('span');bulb.className='seasonal-bulb';
+  bulb.style.left=((i/(bulbs-1))*98+1)+'%';bulb.style.setProperty('--bulb',colors[i%colors.length]);
+  bulb.style.setProperty('--delay',(Math.random()*1.8)+'s');lights.appendChild(bulb);
+ }
+ document.body.appendChild(lights);
 })();
 </script></body></html>
