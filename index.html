@@ -682,6 +682,9 @@ body{overflow-x:hidden}
 /* Christmas and New Year seasonal snowfall */
 .seasonal-snow{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict}
 .seasonal-snowflake{position:absolute;top:-12vh;color:#fff;font-family:Arial,sans-serif;text-shadow:0 1px 5px #17332655;will-change:transform;animation:seasonalSnowfall linear infinite;user-select:none}
+.seasonal-snowflake.snow-small{font-size:7px;opacity:.48}
+.seasonal-snowflake.snow-medium{font-size:14px;opacity:.7}
+.seasonal-snowflake.snow-large{font-size:23px;opacity:.88}
 @keyframes seasonalSnowfall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(24px,50vh,0) rotate(180deg)}100%{transform:translate3d(-18px,112vh,0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.seasonal-snow{display:none!important}}
 </style><meta name="google-site-verification" content="dVm21MRMdjta8i0xX41VKrBD8ikOdXCy7HgVsGII_V8" />
@@ -974,12 +977,15 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const season=(month===11)||(month===0&&day<=2);
  if(!season||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const layer=document.createElement('div');layer.className='seasonal-snow';layer.setAttribute('aria-hidden','true');
- const count=window.matchMedia('(max-width: 760px)').matches?22:38;
+ const count=window.matchMedia('(max-width: 760px)').matches?30:54;
+ const sizes=['snow-small','snow-small','snow-small','snow-medium','snow-medium','snow-large'];
  for(let i=0;i<count;i++){
-  const flake=document.createElement('span');flake.className='seasonal-snowflake';flake.textContent=i%5===0?'❄':'•';
-  flake.style.left=(Math.random()*100)+'%';flake.style.fontSize=(i%5===0?10+Math.random()*8:5+Math.random()*5)+'px';
-  flake.style.opacity=(.28+Math.random()*.58).toFixed(2);flake.style.animationDuration=(9+Math.random()*13)+'s';
-  flake.style.animationDelay=(-Math.random()*20)+'s';layer.appendChild(flake);
+  const flake=document.createElement('span');flake.className='seasonal-snowflake '+sizes[Math.floor(Math.random()*sizes.length)];
+  flake.textContent=i%3===0?'❄':'•';
+  flake.style.left=(Math.random()*100)+'%';
+  flake.style.animationDuration=(9+Math.random()*15)+'s';
+  flake.style.animationDelay=(-Math.random()*24)+'s';
+  layer.appendChild(flake);
  }
  document.body.appendChild(layer);
 })();
