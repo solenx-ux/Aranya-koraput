@@ -289,7 +289,7 @@ $('#resendBtn').onclick=async()=>{
   if(error)throw error;
   pendingCustomerOtp=pending;
   $('#otpField').classList.remove('hidden');$('#otpActions').classList.remove('hidden');
-  say('A new signup confirmation email was requested. If it contains a link instead of a 6-digit code, the Supabase Confirm sign up template needs {{ .Token }}.');
+  say('A new 6-digit verification code has been requested. Please check your inbox and Spam folder, then enter the code above to continue.');
  }catch(error){say(friendlyAuthError(error));}
  finally{$('#resendBtn').disabled=false;}
 };
